@@ -353,6 +353,7 @@ public partial class App : Application
         services.AddTransient<ActionService>();
         
         services.AddSingleton<BatchProcessClient>();
+        services.AddSingleton<HostDiscoveryService>();
 
     }
 

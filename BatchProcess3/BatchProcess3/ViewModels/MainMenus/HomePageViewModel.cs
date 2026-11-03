@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
@@ -136,6 +138,8 @@ public partial class HomePageViewModel : PageViewModel
     [ObservableProperty] private ObservableCollection<ProcessViewModel> _processList = [];
     
     [ObservableProperty] private ObservableCollection<SolidWorksFileDetails> _solidWorksFileList = [];
+    
+    [ObservableProperty] private SolidWorksFileDetails? _selectedSolidWorksFile;
 
     [ObservableProperty] private bool _quickView = true;
     
@@ -163,7 +167,8 @@ public partial class HomePageViewModel : PageViewModel
         
         // Get SolidWorks file list from remote host
         // _batchProcessClient.Connect(dbContext.GetSettings().SolidWorksHost);
-        _batchProcessClient.Connect($"http://localhost:{BatchProcessHostUrls.DefaultPort}");
+        var host = dbContext.GetSettings().SolidWorksHost;
+        _batchProcessClient.Connect($"http://{host}:{BatchProcessHostUrls.DefaultPort}");
         await SetSolidWorksFileList();
     }
 
@@ -241,6 +246,153 @@ public partial class HomePageViewModel : PageViewModel
         ProcessActionsList = new ObservableCollection<ProcessActionViewModel>(processActionsList);
     }
 
+    [RelayCommand]
+    private async Task OpenFile()
+    {
+        if (SelectedSolidWorksFile is null)
+        {
+            var confirmViewModel = new ConfirmDialogViewModel()
+            {
+                Title = "Open File",
+                Message = $"Please select a SolidWorks File",
+                GeometryIcon = GeometryIcon.Empty,
+                DialogWidth = 500,
+                ConfirmIsVisible = true,
+                ApplyIsVisible = false,
+                CancelIsVisible = false,
+                ConfirmText = "OK",
+            };
+        
+            await _dialogService.ShowDialogAsync(_mainViewModel, confirmViewModel);
+            return;
+        }
+
+        System.Diagnostics.Process.Start(new ProcessStartInfo()
+        {
+            FileName = SelectedSolidWorksFile.FilePath,
+            UseShellExecute = true,
+        });
+    }
+
+    [RelayCommand]
+    private async Task OpenFolder()
+    {
+        if (SelectedSolidWorksFile is null)
+        {
+            var confirmViewModel = new ConfirmDialogViewModel()
+            {
+                Title = "Open Folder",
+                Message = $"Please select a SolidWorks File",
+                GeometryIcon = GeometryIcon.Empty2,
+                DialogWidth = 500,
+                ConfirmIsVisible = true,
+                ApplyIsVisible = false,
+                CancelIsVisible = false,
+                ConfirmText = "OK",
+            };
+        
+            await _dialogService.ShowDialogAsync(_mainViewModel, confirmViewModel);
+            return;
+        }
+
+        var filePath = SelectedSolidWorksFile.FilePath;
+        if (OperatingSystem.IsWindows())
+            System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{filePath}\"");
+        else if (OperatingSystem.IsMacOS())
+            System.Diagnostics.Process.Start("open", $"-R \"{filePath}\"");
+        else if (OperatingSystem.IsLinux())
+            return;
+    }
+
+    [RelayCommand]
+    private async Task FindDrawing()
+    {
+        if (SelectedSolidWorksFile is null)
+        {
+            var confirmViewModel = new ConfirmDialogViewModel()
+            {
+                Title = "Open Drawing",
+                Message = $"Please select a SolidWorks File",
+                GeometryIcon = GeometryIcon.Empty2,
+                DialogWidth = 500,
+                ConfirmIsVisible = true,
+                ApplyIsVisible = false,
+                CancelIsVisible = false,
+                ConfirmText = "OK",
+            };
+        
+            await _dialogService.ShowDialogAsync(_mainViewModel, confirmViewModel);
+            return;
+        }
+
+        var drawingPath = Path.ChangeExtension(SelectedSolidWorksFile.FilePath, ".slddrw");
+        if (!File.Exists(drawingPath))
+        {
+            var confirmViewModel = new ConfirmDialogViewModel()
+            {
+                Title = "Open Drawing",
+                Message = $"File does not exist{Environment.NewLine}{Environment.NewLine}{drawingPath}",
+                GeometryIcon = GeometryIcon.Warning,
+                DialogWidth = 500,
+                ConfirmIsVisible = true,
+                ApplyIsVisible = false,
+                CancelIsVisible = false,
+                ConfirmText = "OK",
+            };
+        
+            await _dialogService.ShowDialogAsync(_mainViewModel, confirmViewModel);
+
+            return;
+        }
+        
+        // Fix case
+        drawingPath = Directory.GetFiles(Path.GetDirectoryName(drawingPath)!, Path.GetFileName(drawingPath)).First();
+        
+        // Don't add if already in the list
+        if (SolidWorksFileList.Any(x => string.Equals(x.FilePath, drawingPath, StringComparison.OrdinalIgnoreCase)))
+            return;
+        
+        SolidWorksFileList.Add(new SolidWorksFileDetails(drawingPath));
+    }
+
+    [RelayCommand]
+    private async Task DeleteFileAsync()
+    {
+        ConfirmDialogViewModel confirmViewModel;
+        
+        if (SelectedSolidWorksFile is null)
+        {
+            confirmViewModel = new ConfirmDialogViewModel()
+            {
+                Title = "Delete File",
+                Message = $"Please select a SolidWorks File",
+                GeometryIcon = GeometryIcon.Empty2,
+                DialogWidth = 500,
+                ConfirmIsVisible = true,
+                ApplyIsVisible = false,
+                CancelIsVisible = false,
+                ConfirmText = "OK",
+            };
+        
+            await _dialogService.ShowDialogAsync(_mainViewModel, confirmViewModel);
+            return;
+        }
+        
+        confirmViewModel = new ConfirmDialogViewModel()
+        {
+            Title = "Delete File",
+            Message = $"Are you sure you want to remove file from the list?{Environment.NewLine}{Environment.NewLine}{SelectedSolidWorksFile.FileName}",
+            DialogWidth = 500,
+        };
+        
+        await _dialogService.ShowDialogAsync(_mainViewModel, confirmViewModel);
+
+        if (!confirmViewModel.IsConfirmed)
+            return;
+
+        SolidWorksFileList.Remove(SelectedSolidWorksFile);
+    }
+    
     [RelayCommand]
     private void RunJob()
     {

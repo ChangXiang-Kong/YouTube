@@ -69,7 +69,7 @@ public partial class ConfirmDialogViewModel : DialogViewModel
     [property: JsonIgnore] [ObservableProperty] private double _minHeight;
     [property: JsonIgnore] [ObservableProperty] private double _maxWidth;
     [property: JsonIgnore] [ObservableProperty] private double _maxHeight;
-    [property: JsonIgnore] [ObservableProperty] private double _dialogWidth = double.NaN;
+    [property: JsonIgnore] [ObservableProperty] private double _dialogWidth = 500;
     [property: JsonIgnore] [ObservableProperty] private double _dialogHeight = double.NaN;
 
     [property: JsonIgnore] [ObservableProperty] private double _iconWidth = 40;

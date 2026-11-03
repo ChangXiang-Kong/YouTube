@@ -82,19 +82,19 @@
                 <Setter Property="CornerRadius" Value="0 5 5 0" />
               </Style>
             </StackPanel.Styles>
-            <Button ToolTip.Tip="Open File">
+            <Button Command="{Binding OpenFileCommand}" ToolTip.Tip="Open File">
               <Image Source="/Assets/Images/home-context-openfile.png" />
             </Button>
-            <Button ToolTip.Tip="Open Drawing">
+            <Button Command="{Binding FindDrawingCommand}" ToolTip.Tip="Open Drawing">
               <Image Source="/Assets/Images/home-context-drawing.png" />
             </Button>
-            <Button ToolTip.Tip="Open Folder">
+            <Button Command="{Binding OpenFolderCommand}" ToolTip.Tip="Open Folder">
               <Image Source="/Assets/Images/home-context-folder.png" />
             </Button>
             <Button ToolTip.Tip="Open Preview">
               <Image Source="/Assets/Images/home-context-preview.png" />
             </Button>
-            <Button ToolTip.Tip="Open Delete">
+            <Button Command="{Binding DeleteFileCommand}" ToolTip.Tip="Delete from list">
               <Image Source="/Assets/Images/home-context-delete.png" />
             </Button>
             <Button ToolTip.Tip="Open Print">
@@ -109,7 +109,7 @@
           </StackPanel>
 
           <!--  SolidWorks Files List  -->
-          <ListBox Grid.Row="3" ItemsSource="{Binding SolidWorksFileList}">
+          <ListBox Grid.Row="3" ItemsSource="{Binding SolidWorksFileList}" SelectedItem="{Binding SelectedSolidWorksFile}">
             <ListBox.ItemTemplate>
               <DataTemplate>
                 <TextBlock Background="Transparent" Text="{Binding FileName}" ToolTip.Tip="{Binding FilePath}" />

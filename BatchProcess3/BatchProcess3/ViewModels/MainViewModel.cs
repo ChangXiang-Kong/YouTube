@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using BatchProcess3.EntityFramework;
 using BatchProcess3.Tools;
 using BatchProcess3.Tools.Dialog;
+using BatchProcess3.Tools.SolidWorks;
 using BatchProcess3.ViewModels.MainMenus;
 
 namespace BatchProcess3.ViewModels
@@ -21,7 +22,9 @@ namespace BatchProcess3.ViewModels
         /// </summary>
         public MainViewModel()
         {
-            CurrentPage = new SettingsPageViewModel(new DialogService(() => null), new DatabaseFactory(() => new DatabaseService(new AppDbContext())));
+            CurrentPage = new SettingsPageViewModel(new DialogService(() => null), 
+                new DatabaseFactory(() => new DatabaseService(new AppDbContext())),
+                new HostDiscoveryService());
         }
 
         // 获取依赖

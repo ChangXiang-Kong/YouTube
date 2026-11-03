@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using BatchProcess3.Data;
 using BatchProcess3.EntityFramework;
 using BatchProcess3.EntityFramework.Entities;
 using BatchProcess3.Tools.Dialog;
+using BatchProcess3.Tools.SolidWorks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -14,14 +16,17 @@ namespace BatchProcess3.ViewModels.MainMenus
     public partial class SettingsPageViewModel : PageViewModel
     {
         // Design-time constructor
-        public SettingsPageViewModel() : this(new DialogService(() => null), new DatabaseFactory(() => new DatabaseService(new AppDbContext())))
+        public SettingsPageViewModel() : this(new DialogService(() => null), 
+            new DatabaseFactory(() => new DatabaseService(new AppDbContext())),
+            new  HostDiscoveryService())
         {
         }
         
-        public SettingsPageViewModel(DialogService dialogService, DatabaseFactory databaseFactory) : base(ApplicationPageName.Settings)
+        public SettingsPageViewModel(DialogService dialogService, DatabaseFactory databaseFactory, HostDiscoveryService hostDiscoveryService) : base(ApplicationPageName.Settings)
         {
             _dialogService = dialogService;
             _databaseFactory = databaseFactory;
+            _hostDiscoveryService = hostDiscoveryService;
             
             LoadSettings();
         }
@@ -35,6 +40,8 @@ namespace BatchProcess3.ViewModels.MainMenus
         
         private readonly DialogService _dialogService;
         private readonly DatabaseFactory _databaseFactory;
+        private readonly HostDiscoveryService _hostDiscoveryService;
+        private CancellationTokenSource? _discoveryCts;
 
         [ObservableProperty] private string _test = "Test Settings";
         
@@ -43,8 +50,8 @@ namespace BatchProcess3.ViewModels.MainMenus
         [ObservableProperty] private ObservableCollection<string> _locationPathsList = [];
         [ObservableProperty] private ObservableCollection<string> _drawingTemplatePaths = [];
         [ObservableProperty] private string _solidWorksHost = "";
-        // TODO: Fetch from network pings
-        [ObservableProperty] private ObservableCollection<string> _solidWorksHostsList = [ "localhost", "127.0.0.1", "192.168.0.10" ];
+        [ObservableProperty] [NotifyPropertyChangedFor(nameof(SolidWorksHost))] private ObservableCollection<string> _solidWorksHostsList = [];
+        [ObservableProperty] private bool _isDiscoveringHosts;
         // TODO: Fetch from PDME
         [ObservableProperty] private ObservableCollection<string> _pdmeVaultNamesList = [ "vault 1", "vault 2", "vault 3" ];
         [ObservableProperty] private string _pdmeVaultName = "";    // 若无默认值，保存到数据库时会报错：SQLite Error 19: 'NOT NULL constraint failed: Settings.PdmeVaultName'.
@@ -58,6 +65,8 @@ namespace BatchProcess3.ViewModels.MainMenus
                 if (e.PropertyName is nameof(SkipNoActionFiles) or nameof(AllowDuplicateEntries) or nameof(SolidWorksHost))
                     SaveSettings();
             };
+
+            _ = DiscoverHostAsync();
         }
 
         [RelayCommand]
@@ -93,6 +102,40 @@ namespace BatchProcess3.ViewModels.MainMenus
             SaveSettings();
         }
 
+        [RelayCommand]
+        private async Task DiscoverHostAsync()
+        {
+            // Cancel any previous discoveries
+            _discoveryCts?.CancelAsync();
+            _discoveryCts = new CancellationTokenSource();
+
+            IsDiscoveringHosts = true;
+
+            try
+            {
+                // Discover hosts
+                var hosts = await _hostDiscoveryService.DiscoverHostsAsync(_discoveryCts.Token);
+                SolidWorksHostsList = new  ObservableCollection<string>(hosts);
+
+                var originalHost = SolidWorksHost;
+                SolidWorksHost = "";
+                // Preserve selection if already in list
+                if (!string.IsNullOrWhiteSpace(originalHost) && SolidWorksHostsList.Contains(originalHost))
+                    SolidWorksHost = originalHost;
+                
+                // Select first item
+                SolidWorksHost = SolidWorksHostsList.Count > 0 ? SolidWorksHostsList[0] : "";
+            }
+            catch (Exception e)
+            {
+                // Ignore
+            }
+            finally
+            {
+                IsDiscoveringHosts = false;
+            }
+        }
+        
         [RelayCommand]
         private void PdmeLogin()
         {

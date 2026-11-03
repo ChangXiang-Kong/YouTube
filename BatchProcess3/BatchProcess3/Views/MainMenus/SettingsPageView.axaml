@@ -120,9 +120,9 @@
 
         <StackPanel Orientation="Horizontal" Spacing="10">
           <ComboBox Width="200" Margin="0,5" ItemsSource="{Binding SolidWorksHostsList}" SelectedItem="{Binding SolidWorksHost}" />
-          <IconButton Classes="outline small" Content="Refresh" IconText="&#xe094;" />
+          <IconButton Classes="outline small" Command="{Binding DiscoverHostCommand}" Content="Refresh" IconText="&#xe094;" />
         </StackPanel>
-        <Label Classes="sub1 success" Content="Connection established" />
+        <Label Classes="sub1" Content="Scanning for hosts..." IsVisible="{Binding IsDiscoveringHosts}" />
       </StackPanel>
 
       <!--  PDM Enterprise  -->
