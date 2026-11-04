@@ -121,6 +121,7 @@
         <StackPanel Orientation="Horizontal" Spacing="10">
           <ComboBox Width="200" Margin="0,5" ItemsSource="{Binding SolidWorksHostsList}" SelectedItem="{Binding SolidWorksHost}" />
           <IconButton Classes="outline small" Command="{Binding DiscoverHostCommand}" Content="Refresh" IconText="&#xe094;" />
+          <Button Classes="outline small" Command="{Binding SaveSolidWorksHostCommand}" Content="Save" />
         </StackPanel>
         <Label Classes="sub1" Content="Scanning for hosts..." IsVisible="{Binding IsDiscoveringHosts}" />
       </StackPanel>

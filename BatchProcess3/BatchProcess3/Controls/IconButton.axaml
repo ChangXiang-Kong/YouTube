@@ -8,6 +8,7 @@
           <IconButton Width="200" Height="100" Content="Click Me!" IconText="&#xe7f2;" />
           <IconButton Content="Click Me!" IconText="&#xe7f2;" />
           <IconButton IconText="&#xe7f2;" />
+          <IconButton Content="Click Me" />
           <IconButton Classes="accent" Content="Click Me!" Foreground="Red" IconText="&#xe3e4;" />
           <IconButton Classes="outline icon-outline" Content="Click Me!" IconText="&#xe3e4;" />
           <Button Content="Click Me!" />
@@ -56,14 +57,15 @@
                 BorderThickness="{TemplateBinding BorderThickness}"
                 CornerRadius="{TemplateBinding CornerRadius}">
           <StackPanel HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Orientation="Horizontal">
-            <Border>
+            <Border x:Name="IconBorder">
               <Label Name="IconLabel" VerticalAlignment="Center" Content="{Binding $parent[IconButton].IconText}" Foreground="{Binding $parent[IconButton].Foreground}" />
             </Border>
             <ContentPresenter Content="{TemplateBinding Content}" RecognizesAccessKey="True">
               <ContentPresenter.ContentTemplate>
                 <DataTemplate DataType="x:Object">
                   <!--  可使用 ContentControl 或者 ContentPresenter  -->
-                  <ContentControl Margin="8,0,0,0" VerticalAlignment="Center"
+                  <!--  TODO: 如何实现当 没有IconText 时，下面的Margin为0  -->
+                  <ContentControl x:Name="ContentControl" Margin="8,0,0,0" VerticalAlignment="Center"
                                   Content="{Binding $parent[IconButton].Content}"
                                   DataContext="{Binding $parent[IconButton].DataContext}"
                                   Foreground="{Binding $parent[IconButton].Foreground}" />
