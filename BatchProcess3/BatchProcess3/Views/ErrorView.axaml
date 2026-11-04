@@ -14,14 +14,24 @@
     <vm:ErrorViewModel />
   </Design.DataContext>
 
-  <Grid Margin="15" RowDefinitions="Auto, 0, *">
+  <Grid Margin="20" RowDefinitions="Auto, 0, *">
     <StackPanel Grid.Row="0">
       <DockPanel>
         <Viewbox Width="32" Height="32" Margin="0,0,10,0" VerticalAlignment="Center">
           <PathIcon Data="{StaticResource GeometryError}" Foreground="#f93920" />
           <!-- <PathIcon Data="{Binding GeometryError}" Foreground="{DynamicResource HoverGradient}" />  可直接引用已定义的资源 -->
         </Viewbox>
-
+        <!--  Close Button  -->
+        <!--  <Button Width="40" Margin="10,0,0,0" HorizontalAlignment="Right"  -->
+        <!--  HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Classes="subtle"  -->
+        <!--  Command="{Binding ReportErrorCommand}"  -->
+        <!--  Content="✕" DockPanel.Dock="Right" FontWeight="Normal">  -->
+        <!--   <Button.Styles> -->
+        <!--     <Style Selector="Button:pointerover"> -->
+        <!--       <Setter Property="Background" Value="Red" /> -->
+        <!--     </Style> -->
+        <!--   </Button.Styles> -->
+        <!-- </Button> -->
         <TextBlock VerticalAlignment="Center" Classes="h2 sub1" FontWeight="Bold" Text="An Error Has Occurred" />
       </DockPanel>
 
@@ -30,16 +40,20 @@
 
     <DockPanel Grid.Row="2">
       <!--  Title  -->
-      <TextBlock Margin="0,5" VerticalAlignment="Center" DockPanel.Dock="Top"
+      <TextBlock Margin="0,20" VerticalAlignment="Center" DockPanel.Dock="Top"
                  FontSize="{DynamicResource FontSize_20}"
                  FontWeight="Bold"
                  Text="{Binding Message}"
                  TextWrapping="Wrap" />
       <!--  Report  -->
       <Button Width="150" Margin="0,15,0,0" HorizontalAlignment="Right"
-              HorizontalContentAlignment="Center" Content="Report" DockPanel.Dock="Bottom" />
+              HorizontalContentAlignment="Center"
+              Command="{Binding ReportErrorCommand}"
+              Content="Report" DockPanel.Dock="Bottom" />
       <!--  Detail  -->
-      <Expander Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Header="See more details">
+      <Expander Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                Header="See more details"
+                IsVisible="{Binding ShowMoreDetailIsVisible}">
         <TextBox FontSize="{DynamicResource FontSize_16}" Foreground="{DynamicResource PrimaryForegroundSubtle}" Text="{Binding StackTrace}" TextWrapping="Wrap" />
       </Expander>
 

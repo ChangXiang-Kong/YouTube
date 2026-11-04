@@ -1,4 +1,6 @@
-﻿using BatchProcess3.Data;
+﻿using Avalonia.Controls;
+using BatchProcess3.Data;
+using BatchProcess3.Tools.Helper;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -12,7 +14,18 @@ public partial class ErrorViewModel : ViewModelBase
     }
     
     [ObservableProperty] private string _message = "Unknown Error";
-    [ObservableProperty] private string _stackTrace = "Unknown error description";
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(ShowMoreDetailIsVisible))] 
+    private string? _stackTrace = "Unknown error description";
+    public bool ShowMoreDetailIsVisible => !string.IsNullOrWhiteSpace(StackTrace);
 
+    [RelayCommand]
+    private void ReportError()
+    {
+        var topLevel = ResourceHelper.GetDefaultTopLevel();
+        if (topLevel == null)
+            return;
+
+        ((MainViewModel)topLevel.DataContext).Dialog.IsDialogOpen = false;
+    }
     
 }
