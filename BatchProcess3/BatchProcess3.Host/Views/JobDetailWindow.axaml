@@ -1,0 +1,187 @@
+﻿<Window x:Class="BatchProcess3.Host.Views.JobDetailWindow"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:BatchProcess3.Host.ViewModels"
+        Title="{Binding Title}"
+        Width="1100"
+        Height="700"
+        d:DesignHeight="700"
+        d:DesignWidth="1100"
+        x:DataType="vm:JobDetailWindowViewModel"
+        WindowStartupLocation="CenterOwner"
+        mc:Ignorable="d">
+
+  <Design.DataContext>
+    <vm:JobDetailWindowViewModel />
+  </Design.DataContext>
+
+  <!--  Main Layout  -->
+  <Grid Background="{DynamicResource PrimaryBackground}" RowDefinitions="Auto, Auto, Auto, *">
+
+    <!--  Header  -->
+    <Border Padding="{DynamicResource SpacingMd}" Background="{DynamicResource PrimaryBackgroundGradient}">
+      <StackPanel Spacing="4">
+        <TextBlock Classes="page-title" Text="{Binding Title}" />
+        <TextBlock Classes="subtle" Text="{Binding Description}" TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+    </Border>
+
+    <!--  Summary Cards  -->
+    <Grid Grid.Row="1" Margin="{DynamicResource PagePaddingFirst}" ColumnDefinitions="*, *, *, *" ColumnSpacing="8">
+
+      <!--  Status  -->
+      <Border Classes="card">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="section-header" Text="STATUS" />
+          <TextBlock Classes="body" FontWeight="Bold" Text="{Binding StatusText}" />
+        </StackPanel>
+      </Border>
+
+      <!--  Progress  -->
+      <Border Grid.Column="1" Classes="card">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="section-header" Text="PROGRESS" />
+          <TextBlock Classes="body" FontWeight="Bold" Text="{Binding ProgressText}" />
+        </StackPanel>
+      </Border>
+
+      <!--  Elapsed  -->
+      <Border Grid.Column="2" Classes="card">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="section-header" Text="ELAPSED" />
+          <TextBlock Classes="body" FontWeight="Bold" Foreground="{DynamicResource CyanAccent}" Text="{Binding ElapsedText}" />
+        </StackPanel>
+      </Border>
+
+      <!--  Errors  -->
+      <Border Grid.Column="3" Classes="card">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="section-header" Text="ERRORS" />
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <TextBlock Classes="body" FontWeight="Bold" Foreground="{DynamicResource RedAccent}" Text="{Binding FailedCount}" />
+            <TextBlock Classes="body" Foreground="{DynamicResource SecondaryForeground}" Text="/" />
+            <TextBlock Classes="body" Foreground="{DynamicResource SecondaryForeground}" Text="{Binding Steps.Count}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+    </Grid>
+
+    <!--  Error List  -->
+    <Border Grid.Row="2"
+            Margin="{DynamicResource PagePaddingMiddle}"
+            Padding="{DynamicResource SpacingSm}"
+            Background="#1a0f0f10"
+            CornerRadius="{DynamicResource CornerMd}"
+            IsVisible="{Binding FailedCount}">
+      <StackPanel Spacing="4">
+        <TextBlock Classes="section-header" Foreground="{DynamicResource RedAccent}" Text="ERRORS" />
+        <ItemsControl ItemsSource="{Binding Errors}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <TextBlock Margin="0,1" FontSize="11"
+                         Foreground="{DynamicResource RedAccent}"
+                         Text="{Binding}"
+                         TextWrapping="Wrap" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+
+    <!--  Steps Table  -->
+    <Border Grid.Row="3" Margin="{DynamicResource PagePaddingLast}" Classes="card" ClipToBounds="True">
+      <Grid RowDefinitions="Auto, *">
+
+        <!--  Table Header  -->
+        <Border Margin="-16,-16,-16,0" Padding="0"
+                Background="{DynamicResource TableHeaderBackground}"
+                BorderBrush="{DynamicResource CardBorder}"
+                BorderThickness="0,0,0,1">
+          <Grid MinHeight="30" ColumnDefinitions="2.5*, 2.5*, 1.2*, 1*">
+            <TextBlock Grid.Column="0"
+                       Margin="{DynamicResource SpacingHMd}"
+                       VerticalAlignment="Center" FontSize="9" FontWeight="SemiBold"
+                       Foreground="{DynamicResource LabelForeground}"
+                       Text="FILE" />
+            <TextBlock Grid.Column="1"
+                       Margin="{DynamicResource SpacingHMd}"
+                       VerticalAlignment="Center" FontSize="9" FontWeight="SemiBold"
+                       Foreground="{DynamicResource LabelForeground}"
+                       Text="ACTION" />
+            <TextBlock Grid.Column="2"
+                       Margin="{DynamicResource SpacingHMd}"
+                       VerticalAlignment="Center" FontSize="9" FontWeight="SemiBold"
+                       Foreground="{DynamicResource LabelForeground}"
+                       Text="STATUS" />
+            <TextBlock Grid.Column="3"
+                       Margin="{DynamicResource SpacingHMd}"
+                       VerticalAlignment="Center" FontSize="9" FontWeight="SemiBold"
+                       Foreground="{DynamicResource LabelForeground}"
+                       Text="TIME" />
+          </Grid>
+        </Border>
+
+        <!--  Table Rows  -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+          <ItemsControl ItemsSource="{Binding Steps}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <VirtualizingStackPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:HostStepItemViewModel">
+                <Border MinHeight="32" Classes="job-row">
+                  <Grid ColumnDefinitions="2.5*, 2.5*, 1.2*, 1*">
+
+                    <!--  File  -->
+                    <TextBlock Grid.Column="0"
+                               Margin="{DynamicResource SpacingHMd}"
+                               VerticalAlignment="Center" FontSize="11"
+                               Text="{Binding FileName}"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{Binding ErrorMessage}" />
+
+                    <!--  Action  -->
+                    <TextBlock Grid.Column="1"
+                               Margin="{DynamicResource SpacingHMd}"
+                               VerticalAlignment="Center" FontSize="11"
+                               Foreground="{DynamicResource SecondaryForeground}"
+                               Text="{Binding ActionName}" />
+
+                    <!--  Status  -->
+                    <StackPanel Grid.Column="2"
+                                Margin="{DynamicResource SpacingHMd}"
+                                VerticalAlignment="Center" Orientation="Horizontal" Spacing="6">
+                      <Ellipse Width="6" Height="6" VerticalAlignment="Center"
+                               Fill="{DynamicResource GreenAccent}"
+                               IsVisible="{Binding !IsFailed}" />
+                      <Ellipse Width="6" Height="6" VerticalAlignment="Center"
+                               Fill="{DynamicResource RedAccent}"
+                               IsVisible="{Binding IsFailed}" />
+                      <TextBlock FontSize="11" Text="{Binding Status}" />
+                    </StackPanel>
+
+                    <!--  Duration  -->
+                    <TextBlock Grid.Column="3"
+                               Margin="{DynamicResource SpacingHMd}"
+                               VerticalAlignment="Center" FontSize="11"
+                               Foreground="{DynamicResource SecondaryForeground}"
+                               Text="{Binding DurationText}" />
+
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+
+      </Grid>
+    </Border>
+
+  </Grid>
+
+</Window>

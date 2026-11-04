@@ -66,12 +66,23 @@
         <Button Width="40" Margin="10,0,0,0" HorizontalAlignment="Right"
                 HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Classes="subtle"
                 Command="{Binding CancelCommand}"
-                Content="✕" DockPanel.Dock="Right" FontWeight="Normal" />
+                Content="✕" DockPanel.Dock="Right" FontWeight="Normal">
+          <Button.Styles>
+            <Style Selector="Button:pointerover">
+              <Setter Property="Background" Value="Red" />
+            </Style>
+          </Button.Styles>
+        </Button>
         <!--  <Button Width="40" Height="34" Margin="10,0,0,0"  -->
         <!--  HorizontalAlignment="Right" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"  -->
         <!--  Classes="subtle"  -->
         <!--  Command="{Binding CancelCommand}"  -->
         <!--  DockPanel.Dock="Right" FontWeight="Normal">  -->
+        <!--   <Button.Styles> -->
+        <!--     <Style Selector="Button:pointerover"> -->
+        <!--       <Setter Property="Background" Value="Red" /> -->
+        <!--     </Style> -->
+        <!--   </Button.Styles> -->
         <!--   <PathIcon Width="12" Height="12" Data="{DynamicResource GeometryClose}" /> -->
         <!-- </Button> -->
       </DockPanel>

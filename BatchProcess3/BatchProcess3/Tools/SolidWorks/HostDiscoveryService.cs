@@ -25,14 +25,14 @@ public class HostDiscoveryService
 
         // Send the directed broadcast message to each active NIC (Network Interface Card)
         var targets = GetSubnetBroadcastAddresses();
-        targets.Add(IPAddress.Loopback);
+        targets.Insert(0, IPAddress.Loopback);
 
         foreach (var target in targets)
         {
             try
             {
                 // Send broadcast to targets on subnet
-                await udpClient.SendAsync(request, new IPEndPoint(target, BatchProcessHostUrls.DefaultPort), cancellationToken);
+                await udpClient.SendAsync(request, new IPEndPoint(target, BatchProcessHostUrls.DiscoveryPort), cancellationToken);
             }
             catch (Exception e)
             {
@@ -84,10 +84,10 @@ public class HostDiscoveryService
                 var unicastAddresses = networkInterface.GetIPProperties().UnicastAddresses;
                 foreach (var unicastAddress in unicastAddresses)
                 {
-                    if (unicastAddress.Address.AddressFamily == AddressFamily.InterNetwork)
+                    if (unicastAddress.Address.AddressFamily != AddressFamily.InterNetwork)
                         continue;
-                    if (unicastAddress.IPv4Mask == null)
-                        continue;
+                    // if (unicastAddress.IPv4Mask == null)
+                    //     continue;
                     var ip = unicastAddress.Address.GetAddressBytes();
                     var mask = unicastAddress.IPv4Mask.GetAddressBytes();
                     var broadcast = new byte[4];

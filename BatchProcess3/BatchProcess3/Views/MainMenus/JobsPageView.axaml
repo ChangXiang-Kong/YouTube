@@ -1,15 +1,16 @@
 ﻿<UserControl x:Class="BatchProcess3.Views.MainMenus.JobsPageView"
              xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:BatchProcess3.Controls"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:vm="clr-namespace:BatchProcess3.ViewModels"
+             xmlns:vmJobs="clr-namespace:BatchProcess3.ViewModels.Jobs"
              xmlns:vmMainMenus="clr-namespace:BatchProcess3.ViewModels.MainMenus"
-             xmlns:vmProcess="clr-namespace:BatchProcess3.ViewModels.Process"
              d:DesignHeight="900"
              d:DesignWidth="1100"
              x:DataType="vmMainMenus:JobsPageViewModel"
              Background="{DynamicResource PrimaryBackground}"
+             Focusable="True"
              Foreground="{DynamicResource PrimaryForeground}"
              mc:Ignorable="d">
 
@@ -17,7 +18,18 @@
     <vmMainMenus:JobsPageViewModel />
   </Design.DataContext>
 
-  <Grid ColumnDefinitions="*" RowDefinitions="Auto, *">
+  <UserControl.Styles>
+    <!--  Flyout presenter theme  -->
+    <Style Selector="FlyoutPresenter">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="{DynamicResource CardBackground}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardBorderSubtle}" />
+      <Setter Property="BorderThickness" Value="{DynamicResource BorderThickness_1}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource CornerMd}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="*" RowDefinitions="Auto, Auto, Auto, *">
     <!--
       方式一：
         引入 xmlns:controls="clr-namespace:BatchProcess3.Controls" 后，
@@ -27,15 +39,284 @@
         在 App.axaml.cs 中引入 [assembly: XmlnsDefinition("https://github.com/avaloniaui", "BatchProcess3.Controls")] 后，
         使用 <HeaderBanner />
     -->
-    <HeaderBanner BackgroundImage="{SvgImage /Assets/Images/background-actions.svg}" Header="Jobs" SubHeaderB="Create and manage all actions that can be used in a process" />
+    <HeaderBanner BackgroundImage="{SvgImage /Assets/Images/background-actions.svg}" Header="Jobs" SubHeaderB="An overview of all active and past jobs — track progress, status, and runtime at a glance." />
 
-    <!--  Main Content  -->
-    <Border Grid.Row="1" Padding="25">
-      <Grid ColumnDefinitions="3*, 2.8*" ColumnSpacing="15" RowDefinitions="*, Auto"
-            RowSpacing="10" ShowGridLines="False">
+    <!--  Summary Cards  -->
+    <Grid Grid.Row="1" Margin="{StaticResource PagePaddingFirst}" ColumnDefinitions="*, *, *, *" ColumnSpacing="16">
 
-        <TextBlock />
+      <controls:SummaryCard Grid.Column="0"
+                            AccentBrush="{DynamicResource CyanAccent}"
+                            CardGradient="{DynamicResource CyanCardGradient}"
+                            Header="TOTAL RUNTIME"
+                            IconData="{StaticResource ClockIcon}"
+                            Subtitle="Across all jobs"
+                            Value="{Binding TotalRuntime}" />
+
+      <controls:SummaryCard Grid.Column="1"
+                            AccentBrush="{DynamicResource FuchsiaAccent}"
+                            CardGradient="{DynamicResource FuchsiaCardGradient}"
+                            Command="{Binding SetFilterCommand}"
+                            CommandParameter="All" Header="TOTAL JOBS"
+                            IconData="{StaticResource BoltIcon}"
+                            IsActive="{Binding IsFilterAll}"
+                            Subtitle="{Binding CurrentlyRunning, StringFormat='{}{0} currently running'}"
+                            Value="{Binding TotalJobs}" />
+
+      <controls:SummaryCard Grid.Column="2"
+                            AccentBrush="{DynamicResource GreenAccent}"
+                            CardGradient="{DynamicResource GreenCardGradient}"
+                            Command="{Binding SetFilterCommand}"
+                            CommandParameter="Successful" Header="SUCCESSFUL"
+                            IconData="{StaticResource CheckIcon}"
+                            IsActive="{Binding IsFilterSuccessful}"
+                            Subtitle="{Binding SuccessRate}"
+                            Value="{Binding SuccessfulJobs}" />
+
+      <controls:SummaryCard Grid.Column="3"
+                            AccentBrush="{DynamicResource RedAccent}"
+                            CardGradient="{DynamicResource RedCardGradient}"
+                            Command="{Binding SetFilterCommand}"
+                            CommandParameter="Failed" Header="FAILED"
+                            IconData="{StaticResource CloseIcon}"
+                            IsActive="{Binding IsFilterFailed}"
+                            Subtitle="{Binding FailedSummary}"
+                            Value="{Binding FailedJobs}" />
+
+    </Grid>
+
+    <!--  Toolbar  -->
+    <Grid Grid.Row="2" Margin="{StaticResource PagePaddingMiddle}" ColumnDefinitions="Auto, Auto, *, Auto" ColumnSpacing="8">
+
+      <!--  Search Box  -->
+      <TextBox Grid.Column="0" Width="320" Padding="8,8,12,8"
+               CornerRadius="{StaticResource CornerMd}"
+               FontSize="13"
+               Text="{Binding SearchText}"
+               Watermark="Search jobs...">
+        <TextBox.InnerLeftContent>
+          <Viewbox Width="14" Height="14" Margin="4,0,0,0" VerticalAlignment="Center">
+            <Path Data="{StaticResource SearchIcon}" Fill="{DynamicResource LabelForeground}" />
+          </Viewbox>
+        </TextBox.InnerLeftContent>
+      </TextBox>
+
+      <!--  Sort Button with Flyout  -->
+      <Button Grid.Column="1" Padding="12,8" HorizontalContentAlignment="Center"
+              VerticalContentAlignment="Center"
+              Background="{DynamicResource CardBackground}"
+              BorderBrush="{DynamicResource CardBorderSubtle}"
+              BorderThickness="{DynamicResource BorderThickness_1}"
+              CornerRadius="{StaticResource CornerMd}"
+              Cursor="Hand">
+        <Button.Flyout>
+          <Flyout Placement="BottomEdgeAlignedLeft">
+            <StackPanel Width="200">
+              <!--  Sort menu header  -->
+              <TextBlock Margin="16,8"
+                         FontFamily="{DynamicResource NotoSansJP-Semibold}"
+                         FontSize="10"
+                         Foreground="{DynamicResource LabelForeground}"
+                         Text="SORT BY" />
+
+              <controls:SortMenuItem Command="{Binding SortByCommand}"
+                                     CommandParameter="Name"
+                                     IsSortActive="{Binding IsSortByName}"
+                                     SortArrow="{Binding SortArrowName}"
+                                     Text="Job Name" />
+              <controls:SortMenuItem Command="{Binding SortByCommand}"
+                                     CommandParameter="Description"
+                                     IsSortActive="{Binding IsSortByDescription}"
+                                     SortArrow="{Binding SortArrowDescription}"
+                                     Text="Description" />
+              <controls:SortMenuItem Command="{Binding SortByCommand}"
+                                     CommandParameter="Progress"
+                                     IsSortActive="{Binding IsSortByProgress}"
+                                     SortArrow="{Binding SortArrowProgress}"
+                                     Text="Progress" />
+              <controls:SortMenuItem Command="{Binding SortByCommand}"
+                                     CommandParameter="Status"
+                                     IsSortActive="{Binding IsSortByStatus}"
+                                     SortArrow="{Binding SortArrowStatus}"
+                                     Text="Status" />
+              <controls:SortMenuItem Command="{Binding SortByCommand}"
+                                     CommandParameter="Date"
+                                     IsSortActive="{Binding IsSortByDate}"
+                                     SortArrow="{Binding SortArrowDate}"
+                                     Text="Date" />
+            </StackPanel>
+          </Flyout>
+        </Button.Flyout>
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <Viewbox Width="13" Height="13">
+            <Path Data="{StaticResource SortIcon}" Fill="{DynamicResource SecondaryForeground}" />
+          </Viewbox>
+          <TextBlock FontSize="12" Foreground="{DynamicResource SecondaryForeground}" Text="Sort" />
+        </StackPanel>
+      </Button>
+
+      <!--  Filter Tabs  -->
+      <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4">
+        <controls:FilterButton AccentBrush="{DynamicResource FuchsiaAccent}"
+                               Command="{Binding SetFilterCommand}"
+                               CommandParameter="All"
+                               IsActive="{Binding IsFilterAll}"
+                               Text="All" />
+        <controls:FilterButton AccentBrush="{DynamicResource CyanAccent}"
+                               Command="{Binding SetFilterCommand}"
+                               CommandParameter="Running"
+                               IsActive="{Binding IsFilterRunning}"
+                               Text="Running" />
+        <controls:FilterButton AccentBrush="{DynamicResource GreenAccent}"
+                               Command="{Binding SetFilterCommand}"
+                               CommandParameter="Successful"
+                               IsActive="{Binding IsFilterSuccessful}"
+                               Text="Successful" />
+        <controls:FilterButton AccentBrush="{DynamicResource RedAccent}"
+                               Command="{Binding SetFilterCommand}"
+                               CommandParameter="Failed"
+                               IsActive="{Binding IsFilterFailed}"
+                               Text="Failed" />
+        <controls:FilterButton AccentBrush="{DynamicResource AmberAccent}"
+                               Command="{Binding SetFilterCommand}"
+                               CommandParameter="Paused"
+                               IsActive="{Binding IsFilterPaused}"
+                               Text="Paused" />
+      </StackPanel>
+    </Grid>
+
+    <!--  Jobs Table  -->
+    <Border Grid.Row="3"
+            Margin="{StaticResource PagePaddingLast}"
+            Background="{DynamicResource CardBackground}"
+            BorderBrush="{DynamicResource CardBorder}"
+            BorderThickness="{DynamicResource BorderThickness_1}"
+            ClipToBounds="True"
+            CornerRadius="{StaticResource CornerLg}">
+      <Grid RowDefinitions="Auto, *">
+        <!--  Table Header (clickable for sorting)  -->
+        <Border Background="{DynamicResource TableHeaderBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,0,1">
+          <!--  NOTE: ColumnDefinitions must match the table row Grid below  -->
+          <Grid ColumnDefinitions="2*, 3*, 1.5*, 1.2*, 1.6*">
+
+            <controls:SortColumnHeader Grid.Column="0"
+                                       Command="{Binding SortByCommand}"
+                                       CommandParameter="Name"
+                                       IsSortActive="{Binding IsSortByName}"
+                                       SortArrow="{Binding SortArrowName}"
+                                       Text="JOB NAME" />
+            <controls:SortColumnHeader Grid.Column="1"
+                                       Command="{Binding SortByCommand}"
+                                       CommandParameter="Description"
+                                       IsSortActive="{Binding IsSortByDescription}"
+                                       SortArrow="{Binding SortArrowDescription}"
+                                       Text="DESCRIPTION" />
+            <controls:SortColumnHeader Grid.Column="2"
+                                       Command="{Binding SortByCommand}"
+                                       CommandParameter="Progress"
+                                       IsSortActive="{Binding IsSortByProgress}"
+                                       SortArrow="{Binding SortArrowProgress}"
+                                       Text="PROGRESS" />
+            <controls:SortColumnHeader Grid.Column="3"
+                                       Command="{Binding SortByCommand}"
+                                       CommandParameter="Status"
+                                       IsSortActive="{Binding IsSortByStatus}"
+                                       SortArrow="{Binding SortArrowStatus}"
+                                       Text="STATUS" />
+            <controls:SortColumnHeader Grid.Column="4"
+                                       Command="{Binding SortByCommand}"
+                                       CommandParameter="Date"
+                                       IsSortActive="{Binding IsSortByDate}"
+                                       SortArrow="{Binding SortArrowDate}"
+                                       Text="DATE" />
+
+          </Grid>
+        </Border>
+        <!--  Table Rows (virtualized)  -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+          <ItemsControl ItemsSource="{Binding FilteredJobs}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <VirtualizingStackPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vmJobs:JobItemViewModel">
+                <Border Padding="0" Background="Transparent"
+                        BorderBrush="{DynamicResource CardBorder}"
+                        BorderThickness="0,0,0,1" Classes="table-row" Cursor="Hand"
+                        Tapped="JobRow_OnTapped">
+                  <Border.Styles>
+                    <Style Selector="Border.table-row:pointerover">
+                      <Setter Property="Background" Value="{DynamicResource HoverBackground}" />
+                    </Style>
+                  </Border.Styles>
+                  <!--  NOTE: ColumnDefinitions must match the table header Grid above  -->
+                  <Grid MinHeight="46" ColumnDefinitions="2*, 3*, 1.5*, 1.2*, 1.6*">
+
+                    <!--  Job Name  -->
+                    <TextBlock Grid.Column="0"
+                               Margin="{StaticResource SpacingHMd}"
+                               VerticalAlignment="Center"
+                               FontFamily="{DynamicResource NotoSansJP-Semibold}"
+                               FontSize="13"
+                               Text="{Binding Name}" />
+
+                    <!--  Description  -->
+                    <TextBlock Grid.Column="1"
+                               Margin="{StaticResource SpacingHMd}"
+                               VerticalAlignment="Center" FontSize="12"
+                               Foreground="{DynamicResource SecondaryForeground}"
+                               Text="{Binding Description}"
+                               TextTrimming="CharacterEllipsis" />
+
+                    <!--  Progress  -->
+                    <StackPanel Grid.Column="2" Margin="{StaticResource SpacingHMd}" VerticalAlignment="Center">
+                      <!--  Progress bar: two stacked borders  -->
+                      <Grid Height="5" Margin="{StaticResource SpacingBXs}">
+                        <!--  Background track  -->
+                        <Border Background="{DynamicResource CardBorderSubtle}" CornerRadius="{StaticResource CornerSm}" />
+                        <!--  Foreground fill  -->
+                        <Border HorizontalAlignment="Left" x:CompileBindings="False" Background="{Binding Status, Converter={StaticResource JobStatusToProgressBrushConverter}}" CornerRadius="{StaticResource CornerSm}">
+                          <Border.Width>
+                            <MultiBinding Converter="{StaticResource FractionToWidthConverter}">
+                              <Binding Path="ProgressFraction" />
+                              <Binding Path="Bounds.Width" RelativeSource="{RelativeSource AncestorType=Grid}" />
+                            </MultiBinding>
+                          </Border.Width>
+                        </Border>
+                      </Grid>
+                      <TextBlock FontSize="11" Foreground="{DynamicResource LabelForeground}" Text="{Binding ProgressText}" />
+                    </StackPanel>
+
+                    <!--  Status Badge  -->
+                    <Border Grid.Column="3"
+                            Margin="{StaticResource SpacingHMd}"
+                            Padding="10,5,12,5" HorizontalAlignment="Left" VerticalAlignment="Center"
+                            Background="{Binding Status, Converter={StaticResource JobStatusToBadgeBackgroundConverter}}"
+                            CornerRadius="{StaticResource CornerPill}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Ellipse Width="6" Height="6" VerticalAlignment="Center" Fill="{Binding Status, Converter={StaticResource JobStatusToBadgeForegroundConverter}}" />
+                        <TextBlock FontFamily="{DynamicResource NotoSansJP-Semibold}" FontSize="11" Foreground="{Binding Status, Converter={StaticResource JobStatusToBadgeForegroundConverter}}" Text="{Binding StatusText}" />
+                      </StackPanel>
+                    </Border>
+
+                    <!--  Date  -->
+                    <TextBlock Grid.Column="4"
+                               Margin="{StaticResource SpacingHMd}"
+                               VerticalAlignment="Center" FontSize="12"
+                               Foreground="{DynamicResource SecondaryForeground}"
+                               Text="{Binding DateText}" />
+
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+
       </Grid>
+
     </Border>
+
   </Grid>
 </UserControl>

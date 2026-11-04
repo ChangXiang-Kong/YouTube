@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using BatchProcess3.Core.Jobs;
 using BatchProcess3.Core.SolidWorksHost;
 
 namespace BatchProcess3.Tools.SolidWorks;
@@ -67,4 +69,46 @@ public class BatchProcessClient
             return [];
         }
     }
+    
+    public async Task<BatchJobResponse> SubmitJobAsync(BatchJobRequest request)
+    {
+        try
+        {
+            var httpClient = new HttpClient();
+            var json = JsonSerializer.Serialize(request, _jsonOptions);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+            var response = await httpClient.PostAsync(_hostAddress + BatchProcessHostUrls.JobsSubmit, content);
+            var responseString = await response.Content.ReadAsStringAsync();
+
+            return JsonSerializer.Deserialize<BatchJobResponse>(responseString, _jsonOptions)
+                   ?? new BatchJobResponse { JobId = request.JobId, Accepted = false, Message = "Failed to parse response" };
+        }
+        catch (Exception ex)
+        {
+            return new BatchJobResponse { JobId = request.JobId, Accepted = false, Message = ex.Message };
+        }
+    }
+
+    public async Task<BatchJobProgressResponse?> GetJobProgressAsync(string jobId)
+    {
+        try
+        {
+            var httpClient = new HttpClient();
+            var url = _hostAddress + string.Format(BatchProcessHostUrls.JobsProgress, jobId);
+
+            var response = await httpClient.GetAsync(url);
+
+            if (!response.IsSuccessStatusCode)
+                return null;
+
+            var responseString = await response.Content.ReadAsStringAsync();
+            return JsonSerializer.Deserialize<BatchJobProgressResponse>(responseString, _jsonOptions);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+    
 }

@@ -1,0 +1,27 @@
+﻿<UserControl x:Class="BatchProcess3.Controls.SortMenuItem"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:BatchProcess3.Controls"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             d:DesignHeight="32"
+             d:DesignWidth="200"
+             x:DataType="controls:SortMenuItem"
+             mc:Ignorable="d">
+
+  <Button Padding="14,8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+          Background="Transparent" BorderThickness="0"
+          Command="{Binding $parent[controls:SortMenuItem].Command}"
+          CommandParameter="{Binding $parent[controls:SortMenuItem].CommandParameter}"
+          CornerRadius="0"
+          Effect="{x:Null}">
+    <Grid ColumnDefinitions="*, Auto">
+      <TextBlock VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource LightForeground}" Text="{Binding $parent[controls:SortMenuItem].Text}" />
+      <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="10"
+                 Foreground="{DynamicResource AccentPurple}"
+                 IsVisible="{Binding $parent[controls:SortMenuItem].IsSortActive}"
+                 Text="{Binding $parent[controls:SortMenuItem].SortArrow}" />
+    </Grid>
+  </Button>
+
+</UserControl>

@@ -1,10 +1,14 @@
 ﻿using Avalonia;
 using System;
+using System.Net.Sockets;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using BatchProcess3.Core;
+using BatchProcess3.Core.Jobs;
 using BatchProcess3.Core.SolidWorksHost;
 using BatchProcess3.Host.SolidWorks;
+using BatchProcess3.Host.Tools;
 using BatchProcess3.Host.ViewModels;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -31,9 +35,9 @@ sealed class Program
         // Inject services
         builder.Services.AddSingleton<MainViewModel>();
         builder.Services.AddSingleton<BatchProcessHost>();
+        builder.Services.AddSingleton<JobExecutionService>();
         
-        
-        builder.WebHost.UseUrls($"http://localhost:{BatchProcessHostUrls.DefaultPort}");
+        builder.WebHost.UseUrls($"http://0.0.0.0:{BatchProcessHostUrls.DefaultPort}");
 
         WebApp = builder.Build();
         
@@ -45,9 +49,45 @@ sealed class Program
         
         WebApp.MapGet(BatchProcessHostUrls.SolidWorksActiveFileList, ([FromServices] BatchProcessHost host)
             => host.GetActiveFileReferences());
+
+        // Job submission endpoint
+        WebApp.MapPost(BatchProcessHostUrls.JobsSubmit, ([FromBody] BatchJobRequest request, [FromServices] JobExecutionService jobService) =>
+        {
+            return jobService.SubmitJob(request);
+        });
+
+        // Job progress endpoint
+        WebApp.MapGet("/jobs/{id}/progress", (string id, [FromServices] JobExecutionService jobService) =>
+        {
+            var progress = jobService.GetProgress(id);
+            return progress is not null ? Microsoft.AspNetCore.Http.Results.Ok(progress) : Microsoft.AspNetCore.Http.Results.NotFound();
+        });
         
-        
-        
+        // Start a UDP discovery listener - respond to broadcast discovery requests from clients
+        Task.Run(async () =>
+        {
+            using var udp = new UdpClient(BatchProcessHostUrls.DiscoveryPort);
+
+            try
+            {
+                // Infinite loop until cancelled
+                while (!_cts.IsCancellationRequested)
+                {
+                    var result = await udp.ReceiveAsync(_cts.Token);
+                    var message = Encoding.UTF8.GetString(result.Buffer);
+                    if (message == BatchProcessHostUrls.DiscoveryRequest)
+                    {
+                        var response = Encoding.UTF8.GetBytes(BatchProcessHostUrls.DiscoveryResponse);
+                        await udp.SendAsync(response, result.RemoteEndPoint, _cts.Token);
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                // ignored
+            }
+            
+        });
 
         // Start kestrel on background thread
         Task.Run(() => WebApp.RunAsync(_cts.Token));

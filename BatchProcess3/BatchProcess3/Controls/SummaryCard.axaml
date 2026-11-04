@@ -1,0 +1,89 @@
+﻿<UserControl x:Class="BatchProcess3.Controls.SummaryCard"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:BatchProcess3.Controls"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             d:DesignHeight="120"
+             d:DesignWidth="280"
+             x:DataType="controls:SummaryCard"
+             mc:Ignorable="d">
+
+  <UserControl.Styles>
+    <!--  Card button: remove default Button chrome so content stretches  -->
+    <Style Selector="Button.card-btn">
+      <Setter Property="Template">
+        <ControlTemplate>
+          <ContentPresenter HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Content="{TemplateBinding Content}" />
+        </ControlTemplate>
+      </Setter>
+    </Style>
+  </UserControl.Styles>
+
+  <Panel>
+    <!--  Non-clickable card (when Command is null)  -->
+    <Border Padding="16,18"
+            Background="{DynamicResource CardBackground}"
+            BorderBrush="{DynamicResource CardBorder}"
+            BorderThickness="1.5" ClipToBounds="True" CornerRadius="10"
+            IsVisible="{Binding $parent[controls:SummaryCard].Command, Converter={x:Static ObjectConverters.IsNull}}">
+      <Grid>
+        <Border Height="2" Margin="-16,-18,-16,0" VerticalAlignment="Top" Background="{Binding $parent[controls:SummaryCard].CardGradient}" />
+        <Viewbox Width="22" Height="22" HorizontalAlignment="Right"
+                 VerticalAlignment="Top" Opacity="0.25">
+          <Path Data="{Binding $parent[controls:SummaryCard].IconData}" Fill="{Binding $parent[controls:SummaryCard].AccentBrush}" />
+        </Viewbox>
+        <StackPanel>
+          <TextBlock Margin="0,0,0,8"
+                     FontFamily="{DynamicResource NotoSansJP-Semibold}"
+                     FontSize="11"
+                     Foreground="{DynamicResource LabelForeground}"
+                     Text="{Binding $parent[controls:SummaryCard].Header}" />
+          <TextBlock Margin="0,0,0,6" FontFamily="{DynamicResource NotoSansJP-Bold}" FontSize="26" Text="{Binding $parent[controls:SummaryCard].Value}" />
+          <TextBlock FontSize="11" Foreground="{DynamicResource SecondaryForeground}" Text="{Binding $parent[controls:SummaryCard].Subtitle}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!--  Clickable card (when Command is set)  -->
+    <Button HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Classes="card-btn"
+            Command="{Binding $parent[controls:SummaryCard].Command}"
+            CommandParameter="{Binding $parent[controls:SummaryCard].CommandParameter}"
+            Cursor="Hand"
+            IsVisible="{Binding $parent[controls:SummaryCard].Command, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <Border Padding="16,18"
+              Background="{DynamicResource CardBackground}"
+              BorderThickness="1.5"
+              Classes.cardActive="{Binding $parent[controls:SummaryCard].IsActive}"
+              ClipToBounds="True" CornerRadius="10">
+        <Border.Styles>
+          <Style Selector="Border.cardActive">
+            <Setter Property="BorderBrush" Value="{Binding $parent[controls:SummaryCard].AccentBrush}" />
+          </Style>
+          <Style Selector="Border:not(.cardActive)">
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+          </Style>
+        </Border.Styles>
+        <Grid>
+          <Border Height="2" Margin="-16,-18,-16,0" VerticalAlignment="Top"
+                  Background="{Binding $parent[controls:SummaryCard].CardGradient}"
+                  IsVisible="{Binding $parent[controls:SummaryCard].IsActive, Converter={x:Static BoolConverters.Not}}" />
+          <Viewbox Width="22" Height="22" HorizontalAlignment="Right"
+                   VerticalAlignment="Top" Opacity="0.25">
+            <Path Data="{Binding $parent[controls:SummaryCard].IconData}" Fill="{Binding $parent[controls:SummaryCard].AccentBrush}" />
+          </Viewbox>
+          <StackPanel>
+            <TextBlock Margin="0,0,0,8"
+                       FontFamily="{DynamicResource NotoSansJP-Semibold}"
+                       FontSize="11"
+                       Foreground="{DynamicResource LabelForeground}"
+                       Text="{Binding $parent[controls:SummaryCard].Header}" />
+            <TextBlock Margin="0,0,0,6" FontFamily="{DynamicResource NotoSansJP-Bold}" FontSize="26" Text="{Binding $parent[controls:SummaryCard].Value}" />
+            <TextBlock FontSize="11" Foreground="{DynamicResource SecondaryForeground}" Text="{Binding $parent[controls:SummaryCard].Subtitle}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Button>
+  </Panel>
+
+</UserControl>

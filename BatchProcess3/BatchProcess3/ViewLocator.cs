@@ -6,6 +6,7 @@ using System;
 using System.Diagnostics;
 using System.Reflection;
 using BatchProcess3.Tools.Dialog;
+using BatchProcess3.ViewModels.Jobs;
 
 namespace BatchProcess3
 {

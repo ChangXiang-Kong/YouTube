@@ -5,23 +5,140 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:BatchProcess3.Host.ViewModels"
         Title="BatchProcess3.Host"
-        Width="800"
-        Height="450"
-        d:DesignHeight="768"
-        d:DesignWidth="1024"
+        Width="700"
+        Height="500"
+        d:DesignHeight="500"
+        d:DesignWidth="700"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
         WindowStartupLocation="CenterScreen"
         mc:Ignorable="d">
 
   <Design.DataContext>
-    <!--
-      This only sets the DataContext for the previewer in an IDE,
-      to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs)
-    -->
     <vm:MainViewModel />
   </Design.DataContext>
 
-  <Button HorizontalAlignment="Center" VerticalAlignment="Center" Content="{Binding Greeting}" />
+  <!--  Main Layout  -->
+  <Grid Background="{DynamicResource PrimaryBackground}" RowDefinitions="Auto, Auto, *">
+
+    <!--  Header Section  -->
+    <Border Padding="{DynamicResource SpacingLg}" Background="{DynamicResource PrimaryBackgroundGradient}">
+      <Grid ColumnDefinitions="Auto, *, Auto">
+
+        <!--  Title  -->
+        <StackPanel Spacing="4">
+          <TextBlock Classes="page-title" Text="BatchProcess Host" />
+          <TextBlock Classes="subtle" Text="{Binding ServerStatus}" />
+        </StackPanel>
+
+        <!--  Status indicator  -->
+        <StackPanel Grid.Column="2" VerticalAlignment="Center" Orientation="Horizontal" Spacing="8">
+          <Ellipse Classes="status-dot" Fill="{DynamicResource GreenAccent}" />
+          <TextBlock Classes="body" Text="Online" />
+        </StackPanel>
+
+      </Grid>
+    </Border>
+
+    <!--  Summary Row  -->
+    <Grid Grid.Row="1" Margin="{DynamicResource PagePaddingFirst}" ColumnDefinitions="*, *, *" ColumnSpacing="12">
+
+      <!--  Active Jobs Card  -->
+      <Border Classes="card">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="section-header" Text="ACTIVE JOBS" />
+          <TextBlock Classes="page-title" Foreground="{DynamicResource CyanAccent}" Text="{Binding ActiveJobCount}" />
+        </StackPanel>
+      </Border>
+
+      <!--  Completed Jobs Card  -->
+      <Border Grid.Column="1" Classes="card">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="section-header" Text="COMPLETED" />
+          <TextBlock Classes="page-title" Foreground="{DynamicResource GreenAccent}" Text="{Binding CompletedJobCount}" />
+        </StackPanel>
+      </Border>
+
+      <!--  Total Jobs Card  -->
+      <Border Grid.Column="2" Classes="card">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="section-header" Text="TOTAL RECEIVED" />
+          <TextBlock Classes="page-title" Foreground="{DynamicResource FuchsiaAccent}" Text="{Binding Jobs.Count}" />
+        </StackPanel>
+      </Border>
+
+    </Grid>
+
+    <!--  Jobs List  -->
+    <Border Grid.Row="2" Margin="{DynamicResource PagePaddingLast}" Classes="card" ClipToBounds="True">
+      <Grid RowDefinitions="Auto, *">
+
+        <!--  List Header  -->
+        <TextBlock Margin="{DynamicResource SpacingBMd}" Classes="section-header" Text="JOB ACTIVITY" />
+
+        <!--  Empty State  -->
+        <TextBlock Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                   Classes="subtle"
+                   IsVisible="{Binding !Jobs.Count}"
+                   Text="No jobs received yet. Waiting for client..." />
+
+        <!--  Job Items  -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+          <ItemsControl ItemsSource="{Binding Jobs}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <VirtualizingStackPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:HostJobItemViewModel">
+                <Border MinHeight="56" Classes="job-row" Cursor="Hand" Tapped="JobRow_OnTapped">
+                  <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto, Auto" RowSpacing="4">
+
+                    <!--  Job Name  -->
+                    <TextBlock Grid.Column="0" Classes="body" FontWeight="SemiBold" Text="{Binding JobName}" />
+
+                    <!--  File Progress  -->
+                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Classes="subtle" Text="{Binding ProgressText}" />
+
+                    <!--  Progress Bar  -->
+                    <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Height="6"
+                                 Background="{DynamicResource CardBorderSubtle}"
+                                 Foreground="{DynamicResource CyanAccent}"
+                                 Maximum="1" Minimum="0"
+                                 Value="{Binding ProgressFraction}" />
+
+                    <!--  Current Action (while running)  -->
+                    <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Classes="subtle"
+                               IsVisible="{Binding !IsComplete}"
+                               Text="{Binding CurrentAction}"
+                               TextTrimming="CharacterEllipsis" />
+
+                    <!--  Final Status (when complete)  -->
+                    <StackPanel Grid.Row="2" Grid.ColumnSpan="2"
+                                IsVisible="{Binding IsComplete}"
+                                Orientation="Horizontal" Spacing="8">
+                      <TextBlock FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource GreenAccent}" IsVisible="{Binding !ErrorCount}" Text="{Binding Status}" />
+                      <TextBlock FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource RedAccent}" IsVisible="{Binding ErrorCount}">
+                        <TextBlock.Text>
+                          <MultiBinding StringFormat="{}{0} — {1} error(s)">
+                            <Binding Path="Status" />
+                            <Binding Path="ErrorCount" />
+                          </MultiBinding>
+                        </TextBlock.Text>
+                      </TextBlock>
+                    </StackPanel>
+
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+
+      </Grid>
+    </Border>
+
+  </Grid>
 
 </Window>

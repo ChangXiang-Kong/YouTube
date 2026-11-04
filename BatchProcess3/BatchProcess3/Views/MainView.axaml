@@ -127,7 +127,7 @@
           </Setter>
         </Style>
       </Grid.Styles>
-      <Border Background="Black" Opacity="0.5" />
+      <Border Background="{DynamicResource DialogOverlay}" Opacity="0.5" />
       <ContentControl HorizontalAlignment="Center" VerticalAlignment="Center" Content="{Binding Dialog}" />
     </Grid>
 

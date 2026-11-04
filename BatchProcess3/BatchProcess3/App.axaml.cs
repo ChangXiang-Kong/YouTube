@@ -23,8 +23,10 @@ using BatchProcess3.Tools.Extensions;
 using BatchProcess3.Tools.Printer;
 using BatchProcess3.Tools.SolidWorks;
 using BatchProcess3.ViewModels.Actions;
+using BatchProcess3.ViewModels.Jobs;
 using BatchProcess3.ViewModels.MainMenus;
 using BatchProcess3.Views.Actions;
+using BatchProcess3.Views.Jobs;
 using BatchProcess3.Views.MainMenus;
 using ClassicDiagnostics.Avalonia;
 
@@ -290,6 +292,7 @@ public partial class App : Application
         // Dialog
         services.AddTransientViewModel<ConfirmDialogView, ConfirmDialogViewModel>();                // Yes/No型 Dialog
         services.AddTransientViewModel<ActionsPrintSettingsView, ActionsPrintSettingsViewModel>();  // 自定义型 Dialog
+        services.AddTransientViewModel<JobDetailDialogView, JobDetailDialogViewModel>();            // 自定义型 Dialog
     }
 
     private void RegisterServices(IServiceCollection services)

@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using BatchProcess3.Core.Jobs;
 using BatchProcess3.EntityFramework;
 using BatchProcess3.Tools;
 using BatchProcess3.Tools.Dialog;
@@ -156,8 +157,12 @@ namespace BatchProcess3.ViewModels
             };
         }
 
-
-
-
+        /// <summary>
+        /// Navigate to Jobs page and add the newly submitted job
+        /// </summary>
+        public void NavigateToJobsWithNewJob(BatchJobRequest request)
+        {
+            CurrentPage = _pageFactory.GetPageViewModel<JobsPageViewModel>(vm => vm.AddJob(request));
+        }
     }
 }

@@ -125,4 +125,21 @@ namespace BatchProcess3.Data
         Set = 1,
         Replace = 2
     }
+    
+    public enum JobStatus
+    {
+        Running,
+        Success,
+        Failed,
+        Paused
+    }
+
+    public enum SortColumn
+    {
+        Name,
+        Description,
+        Progress,
+        Status,
+        Date
+    }
 }

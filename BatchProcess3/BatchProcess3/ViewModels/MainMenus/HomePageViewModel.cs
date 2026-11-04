@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
+using BatchProcess3.Core.Jobs;
 using BatchProcess3.Core.SolidWorksHost;
 using BatchProcess3.Data;
 using BatchProcess3.EntityFramework;
@@ -111,7 +112,7 @@ public partial class HomePageViewModel : PageViewModel
         if (!Avalonia.Controls.Design.IsDesignMode)
             throw new InvalidOperationException("Parameterless constructor is only for design time use");
         
-        Initialize();
+        _ =InitializeAsync();
     }
     
     #endregion Constructor
@@ -143,13 +144,13 @@ public partial class HomePageViewModel : PageViewModel
 
     [ObservableProperty] private bool _quickView = true;
     
-    [ObservableProperty] private bool _saveBeforeClose = true;
+    [ObservableProperty] private bool _saveOnClose = true;
     
     #endregion Members
 
     // 也可以使用 OnViewLoaded() 代替
     [RelayCommand]
-    private async Task Initialize()
+    private async Task InitializeAsync()
     {
         /*
             注意：使用 ProcessActionsList ??= []; 而不是 ProcessActionsList = [];
@@ -394,9 +395,68 @@ public partial class HomePageViewModel : PageViewModel
     }
     
     [RelayCommand]
-    private void RunJob()
+    private async Task RunJobAsync()
     {
-        
+        // Validate: must have files and actions
+        if (!SolidWorksFileList.Any() || !ProcessActionsList.Any())
+        {
+            var errorViewModel = new ConfirmDialogViewModel()
+            {
+                Title = "Open File",
+                Message = "You need at least one file and one action to run a job.",
+                GeometryIcon = GeometryIcon.Warning,
+                DialogWidth = 500,
+                ConfirmIsVisible = true,
+                ApplyIsVisible = false,
+                CancelIsVisible = false,
+                ConfirmText = "OK",
+            };
+            await _dialogService.ShowDialogAsync(_mainViewModel, errorViewModel);
+            return;
+        }
+
+        // Build the job request
+        var request = new BatchJobRequest
+        {
+            JobId = Guid.NewGuid().ToString("N"),
+            JobName = ProcessActionsList.Count == 1
+                ? ProcessActionsList[0].JobName
+                : $"Batch — {ProcessActionsList.Count} actions",
+            Description = string.Join(", ", ProcessActionsList.Select(a => a.JobName)),
+            Files = SolidWorksFileList.Select(f => f.FilePath).ToList(),
+            Actions = ProcessActionsList.Select(a => new JobActionInfo
+            {
+                ActionId = a.ActionId ?? a.Id,
+                JobName = a.JobName,
+                Description = a.Description,
+                SortOrder = a.SortOrder,
+            }).ToList(),
+            QuickView = QuickView,
+            SaveOnClose = SaveOnClose,
+        };
+
+        // Submit to host
+        var response = await _batchProcessClient.SubmitJobAsync(request);
+
+        if (!response.Accepted)
+        {
+            var errorViewModel = new ConfirmDialogViewModel()
+            {
+                Title = "Job Rejected",
+                Message = response.Message,
+                GeometryIcon = GeometryIcon.Error,
+                DialogWidth = 500,
+                ConfirmIsVisible = true,
+                ApplyIsVisible = false,
+                CancelIsVisible = false,
+                ConfirmText = "OK",
+            };
+            await _dialogService.ShowDialogAsync(_mainViewModel, errorViewModel);
+            return;
+        }
+
+        // Add job to the Jobs page and navigate there
+        _mainViewModel.NavigateToJobsWithNewJob(request);
     }
     
 }
