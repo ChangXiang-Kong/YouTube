@@ -154,10 +154,10 @@ public partial class App : Application
      */
 
     /// <summary>
-    /// View与ViewModel映射，[typeof(ViewModel), typeof(View)]<br/>
+    /// View与ViewModel映射，Key=typeof(ViewModel), Value=(typeof(View), 缓存标记)<br/>
     /// 因为 ViewLocator.Build(object? data) 参数 data 为 ViewModel，所以这里的映射关系顺序为 [typeof(ViewModel), typeof(View)]
     /// </summary>
-    public static Dictionary<Type, Type> ViewModelMappings { get; } = new();
+    public static Dictionary<Type, ViewMappingInfo> ViewModelMappings { get; } = new();
 
     #region App Path
     /// <summary>

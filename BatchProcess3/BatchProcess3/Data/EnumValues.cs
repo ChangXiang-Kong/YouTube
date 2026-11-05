@@ -10,47 +10,6 @@ namespace BatchProcess3.Data
 {
     #region Global
     /// <summary>
-    /// 枚举值 用于RichTextBox与TextBox的消息分类
-    /// </summary>
-    public enum LogType
-    {
-        /// <summary> 全部消息 </summary>
-        Total = 0,
-        /// <summary> 提示消息 灰色 </summary>
-        Tip = 1,
-        /// <summary> 默认消息 黑色 </summary>
-        Default = 2,
-        /// <summary> 信息消息 蓝色 </summary>
-        Info = 3,
-        /// <summary> 成功消息 绿色 </summary>
-        Success = 4,
-        /// <summary> 警告消息 橙色 </summary>
-        Warning = 5,
-        /// <summary> 错误消息 红色 </summary>
-        Error = 6,
-        /// <summary> 致命/严重消息 紫色 </summary>
-        Fatal = 7,
-    }
-    
-    public enum InfoType
-    {
-        Ask = 0,
-        Info = 1,
-        Success = 2,
-        Warning = 3,
-        Error = 4,
-        Fatal = 5,
-    }
-    
-    /// <summary>
-    /// 枚举值 数据类型
-    /// </summary>
-    public enum DataType
-    {
-        Byte, SByte, Bool, Char, Short, UShort, Int, UInt, Long, ULong, Float, Double, Decimal, String
-    }
-    
-    /// <summary>
     /// 特性 Description 格式：Type|Color|GeometryIcon
     /// </summary>
     public enum GeometryIcon

@@ -123,7 +123,6 @@ namespace BatchProcess3.ViewModels.MainMenus
                 if (!string.IsNullOrWhiteSpace(originalHost) && SolidWorksHostsList.Contains(originalHost))
                     SolidWorksHost = originalHost;
                 
-                // TODO: 若数据库中的 SolidWorksHost值 与 选项中的某一个相同，则选中该项，若不相同，则在选择某项时保存到数据库
                 // Select first item
                 SolidWorksHost = SolidWorksHostsList.Count > 0 ? SolidWorksHostsList[0] : "";
             }

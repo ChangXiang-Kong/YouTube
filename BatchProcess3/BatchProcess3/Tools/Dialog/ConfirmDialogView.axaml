@@ -83,7 +83,7 @@
         <!--       <Setter Property="Background" Value="Red" /> -->
         <!--     </Style> -->
         <!--   </Button.Styles> -->
-        <!--   <PathIcon Width="12" Height="12" Data="{DynamicResource GeometryClose}" /> -->
+        <!--   <PathIcon Width="12" Height="12" Data="{DynamicResource MyIconClose}" /> -->
         <!-- </Button> -->
       </DockPanel>
 

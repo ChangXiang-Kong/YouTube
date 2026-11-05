@@ -18,7 +18,7 @@
     <StackPanel Grid.Row="0">
       <DockPanel>
         <Viewbox Width="32" Height="32" Margin="0,0,10,0" VerticalAlignment="Center">
-          <PathIcon Data="{StaticResource GeometryError}" Foreground="#f93920" />
+          <PathIcon Data="{StaticResource MyIconError}" Foreground="#f93920" />
           <!-- <PathIcon Data="{Binding GeometryError}" Foreground="{DynamicResource HoverGradient}" />  可直接引用已定义的资源 -->
         </Viewbox>
         <!--  Close Button  -->

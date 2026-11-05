@@ -81,7 +81,7 @@
         <ItemsControl ItemsSource="{Binding Errors}">
           <ItemsControl.ItemTemplate>
             <DataTemplate>
-              <TextBlock Margin="0,1" FontSize="11"
+              <TextBlock Margin="0,1" FontSize="12"
                          Foreground="{DynamicResource RedAccent}"
                          Text="{Binding}"
                          TextWrapping="Wrap" />
@@ -162,7 +162,7 @@
                       <Ellipse Width="6" Height="6" VerticalAlignment="Center"
                                Fill="{DynamicResource RedAccent}"
                                IsVisible="{Binding IsFailed}" />
-                      <TextBlock FontSize="11" Text="{Binding Status}" />
+                      <TextBlock FontSize="11" Text="{Binding Status}" ToolTip.Tip="{Binding ErrorMessage}" />
                     </StackPanel>
 
                     <!--  Duration  -->

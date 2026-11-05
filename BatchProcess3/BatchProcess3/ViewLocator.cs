@@ -28,7 +28,7 @@ public class ViewLocator : IDataTemplate
         if (App.ViewModelMappings.TryGetValue(type, out var viewType))
         {
             // 根据 viewType 类型创建 View
-            var control = (Control)Activator.CreateInstance(viewType)!;
+            var control = (Control)Activator.CreateInstance(viewType.ViewType)!;
             control.DataContext = data;
             return control;
         }

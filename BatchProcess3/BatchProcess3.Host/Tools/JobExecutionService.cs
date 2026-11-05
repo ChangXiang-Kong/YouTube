@@ -58,6 +58,13 @@ public class JobExecutionService
             CurrentActionName = state.CurrentActionName,
             Errors = [.. state.Errors],
             Steps = [.. state.Steps],
+            /*
+             以上是 **C# 12 引入的集合表达式（Collection Expressions）**，配合**扩展集合语法 `..`（spread 展开运算符）**。
+             等价语义：把 `state.Errors` 里面所有元素拿出来，放到一个**新集合**里，赋值给 `Errors`。
+             ⚠️ 重点：**这是浅拷贝，不是引用同一个集合对象！**
+                 - `Errors` 和 `state.Errors` 是两个独立集合；
+                 - 修改 `Errors.Add()` 不会影响 `state.Errors`；
+                 - 集合里面存的元素（引用类型）本身还是同一个引用，只是容器不同。*/
             IsComplete = state.IsComplete,
             ElapsedMs = state.Stopwatch.ElapsedMilliseconds,
         };
@@ -67,6 +74,11 @@ public class JobExecutionService
     {
         var hasErrors = false;
 
+        /*
+            在这段代码中，使用 `try-catch-finally` 结构的主要原因是为了确保在处理批量作业时能够有效地捕获和处理可能发生的异常，同时保证资源的正确释放和状态的更新。具体原因如下：
+            1. **异常捕获**：在处理文件和执行操作的过程中，可能会发生各种异常，例如文件无法打开、操作失败、磁盘写入错误等。通过使用 `try-catch`，可以捕获这些异常并记录错误信息，而不会导致整个批量作业中断。
+            2. **状态更新**：无论作业是否成功完成，都需要更新作业的状态信息（如 `state.Status`、`state.IsComplete` 等）。使用 `finally` 块可以确保在作业处理结束后，无论是否发生异常，都会执行状态更新和资源释放的操作。
+         */
         try
         {
             foreach (var filePath in request.Files)
@@ -123,6 +135,7 @@ public class JobExecutionService
                         JobsChanged?.Invoke();
                         await Task.Delay(_random.Next(200, 600));
 
+                        // ~5% chance of failure
                         if (_random.Next(100) < 5)
                         {
                             var saveError = $"Failed to save '{fileName}': Disk write error (simulated)";
@@ -142,6 +155,7 @@ public class JobExecutionService
                         }
                     }
 
+                    // Success
                     state.Steps.Add(new JobStepDetail
                     {
                         FileName = fileName,

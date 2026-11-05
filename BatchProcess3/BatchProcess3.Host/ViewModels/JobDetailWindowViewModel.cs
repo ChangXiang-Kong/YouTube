@@ -26,7 +26,7 @@ public partial class JobDetailWindowViewModel : ViewModelBase
     [ObservableProperty] private ObservableCollection<HostStepItemViewModel> _steps = [];
     [ObservableProperty] private ObservableCollection<string> _errors = [];
 
-    public void LoadFromState(JobExecutionState state, JobExecutionService jobService)
+    public void LoadFromState(JobExecutionService jobService, JobExecutionState state)
     {
         _jobService = jobService;
         _jobId = state.JobId;

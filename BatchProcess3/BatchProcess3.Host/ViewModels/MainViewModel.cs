@@ -38,13 +38,9 @@ public partial class MainViewModel : ViewModelBase
         if (state is null) return;
 
         var vm = new JobDetailWindowViewModel();
-        vm.LoadFromState(state, _jobService);
+        vm.LoadFromState(_jobService, state);
 
-        var window = new JobDetailWindow
-        {
-            DataContext = vm,
-        };
-
+        var window = new JobDetailWindow { DataContext = vm, };
         window.Closed += (_, _) => vm.StopRefresh();
         window.Show();
     }

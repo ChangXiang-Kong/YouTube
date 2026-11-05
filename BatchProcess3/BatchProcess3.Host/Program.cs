@@ -45,16 +45,15 @@ sealed class Program
         WebApp.MapGet("/", ([FromServices] BatchProcessHost host) 
             => $"BatchProcess Host — {host.GetSolidWorksVersion()}");
 
-        WebApp.MapGet(BatchProcessHostUrls.Ping, () => new { Name = "BatchProcess Host", Version = "3.0.0" });
+        WebApp.MapGet(BatchProcessHostUrls.Ping, () 
+            => new { Name = "BatchProcess Host", Version = "3.0.0" });
         
         WebApp.MapGet(BatchProcessHostUrls.SolidWorksActiveFileList, ([FromServices] BatchProcessHost host)
             => host.GetActiveFileReferences());
 
         // Job submission endpoint
-        WebApp.MapPost(BatchProcessHostUrls.JobsSubmit, ([FromBody] BatchJobRequest request, [FromServices] JobExecutionService jobService) =>
-        {
-            return jobService.SubmitJob(request);
-        });
+        WebApp.MapPost(BatchProcessHostUrls.JobsSubmit, ([FromBody] BatchJobRequest request, [FromServices] JobExecutionService jobService) 
+            => jobService.SubmitJob(request));
 
         // Job progress endpoint
         WebApp.MapGet("/jobs/{id}/progress", (string id, [FromServices] JobExecutionService jobService) =>
@@ -88,6 +87,30 @@ sealed class Program
             }
             
         });
+        // 以上一个**长时间运行的循环**，线程池线程本意是短任务，长时间占住会影响线程池调度；长时间后台监听更推荐 `LongRunning` 选项
+        // var discoveryTask = Task.Factory.StartNew(async () =>
+        // {
+        //     using var udp = new UdpClient(BatchProcessHostUrls.DiscoveryPort);
+        //
+        //     try
+        //     {
+        //         // Infinite loop until cancelled
+        //         while (!_cts.IsCancellationRequested)
+        //         {
+        //             var result = await udp.ReceiveAsync(_cts.Token);
+        //             var message = Encoding.UTF8.GetString(result.Buffer);
+        //             if (message == BatchProcessHostUrls.DiscoveryRequest)
+        //             {
+        //                 var response = Encoding.UTF8.GetBytes(BatchProcessHostUrls.DiscoveryResponse);
+        //                 await udp.SendAsync(response, result.RemoteEndPoint, _cts.Token);
+        //             }
+        //         }
+        //     }
+        //     catch (Exception e)
+        //     {
+        //         // ignored
+        //     }
+        // }, _cts.Token, TaskCreationOptions.LongRunning, TaskScheduler.Default).Unwrap();
 
         // Start kestrel on background thread
         Task.Run(() => WebApp.RunAsync(_cts.Token));
