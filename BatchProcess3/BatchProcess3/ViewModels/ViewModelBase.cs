@@ -61,6 +61,16 @@ public partial class ViewModelBase : ObservableObject
     [JsonIgnore]
     public virtual bool HasChanged => SavedState != "" && SavedState != JsonSerializer.Serialize(this, JsonSerializerOptions);
     
+    /// <summary>
+    /// <code>
+    /// 在 ViewModel 中重写：
+    ///     protected override void OnDesignTimeConstructor()
+    ///     {
+    ///         // Data used for display in the designer
+    ///         PrintList.FetchList();
+    ///     }
+    /// </code>
+    /// </summary>
     protected virtual void OnDesignTimeConstructor() { }
     
     /// <summary>
@@ -68,7 +78,7 @@ public partial class ViewModelBase : ObservableObject
     /// 在 ViewModel 中重写：
     ///     public override void OnViewLoaded()
     ///     {
-    ///         // some logic
+    ///         // Some logic
     ///     }
     /// 在 View 中调用：
     ///     public TestPageView()

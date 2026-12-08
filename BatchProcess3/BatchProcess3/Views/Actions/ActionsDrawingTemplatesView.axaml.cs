@@ -19,7 +19,7 @@ public partial class ActionsDrawingTemplatesView : UserControl
         // if (item is ActionsPrintViewModel)
         // {
         //     var viewModell = (ActionsPrintViewModel)item;
-        //     // some logic
+        //     // Some logic
         // }
         // 下 等价于 上
         /* 空条件运算符

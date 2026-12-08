@@ -1,6 +1,6 @@
 ﻿using Avalonia.Media;
 
-namespace BatchProcess3.Controls.Resources;
+namespace BatchProcess3.Controls.Tokens;
 
 public static class Fonts
 {
