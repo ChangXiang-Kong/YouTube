@@ -2,7 +2,7 @@
 
 namespace BatchProcess3.Controls.Resources;
 
-public static class ResourceTokenFont
+public static class Fonts
 {
     /// <summary> 小文本字号 12 </summary>
     public static double FontSizeSmall { get; set; } = 12;
