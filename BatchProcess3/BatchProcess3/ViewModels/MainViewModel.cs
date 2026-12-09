@@ -16,7 +16,7 @@ using BatchProcess3.ViewModels.MainMenus;
 
 namespace BatchProcess3.ViewModels
 {
-    public partial class MainViewModel : ViewModelBase, IDialogProvider
+    public partial class MainViewModel : ViewModelBase, IDialogHost
     {
         /// <summary>
         /// Design-time only constructor

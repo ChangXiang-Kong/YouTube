@@ -1,0 +1,43 @@
+﻿<UserControl x:Class="BatchProcess3.Tools.Dialog.DialogHost"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             x:Name="Root"
+             d:DesignHeight="450"
+             d:DesignWidth="800"
+             mc:Ignorable="d">
+
+  <!--
+    任何 Dialog 中，添加 Classes="dialog-drag-handle" 的控件就是拖动句柄（参考 ConfirmDialogView.axaml 与 ActionsPrintSettingsView.axaml ）
+    DialogHost 自己监听来自子控件的指针事件，通过事件冒泡识别这个 Class，然后统一处理拖动、边界限制和指针捕获。
+    这样 ConfirmDialogView、MessageDialogView、ProgressDialogView 都不需要再写任何拖动代码，也不需要让各个 Dialog 知道 DialogHost 的存在。
+  -->
+
+  <Grid IsVisible="{Binding IsOpen, ElementName=Root}" Opacity="{Binding IsOpen, ElementName=Root}">
+    <Grid.Styles>
+      <Style Selector="Grid">
+        <Setter Property="Transitions">
+          <Transitions>
+            <DoubleTransition Property="Opacity" Duration="0:0:0.1" />
+          </Transitions>
+        </Setter>
+      </Style>
+    </Grid.Styles>
+
+    <!--  Dialog Overlay  -->
+    <Border Background="{DynamicResource DialogOverlay}" Opacity="0.5" />
+
+    <!--  Dialog Presenter  -->
+    <Grid x:Name="Presenter" ClipToBounds="True">
+      <!--  确保 Presenter 和 DialogContent 使用对应的 x:Name，供代码后台获取尺寸：  -->
+      <ContentControl x:Name="DialogContent" HorizontalAlignment="Center" VerticalAlignment="Center" Content="{Binding CurrentDialog, ElementName=Root}">
+        <ContentControl.RenderTransform>
+          <TranslateTransform X="{Binding OffsetX, ElementName=Root}" Y="{Binding OffsetY, ElementName=Root}" />
+        </ContentControl.RenderTransform>
+      </ContentControl>
+    </Grid>
+
+  </Grid>
+</UserControl>
+

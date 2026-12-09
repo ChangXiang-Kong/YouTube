@@ -30,7 +30,17 @@
     </Border.Effect>
 
     <Grid Margin="15" RowDefinitions="Auto, 10, *, 10, Auto">
-      <!--  Title  -->
+      <!--  Draggable Area  -->
+      <!--
+        任何 Dialog 中，添加 Classes="dialog-drag-handle" 的控件就是拖动句柄
+        两个值得注意的地方：
+        1. 不要直接给整个 DockPanel 添加 dialog-drag-handle，否则关闭按钮也会被识别为拖动区域。
+        2. Background="Transparent" 很重要，它能让标题栏空白区域也参与命中测试，而不只是文字和图标本身。
+      -->
+      <Border Grid.Row="0" Margin="-15,-15,-15,-10" Background="Transparent"
+              BorderBrush="DodgerBlue" BorderThickness="0,0,0,1" Classes="dialog-drag-handle"
+              Opacity="0.5" />
+      <!--  Header  -->
       <DockPanel Grid.Row="0">
         <!--  Icon  -->
         <!--  <Label Margin="0,0,15,0" Classes="icon"  -->
@@ -69,7 +79,7 @@
                 Content="✕" DockPanel.Dock="Right" FontWeight="Normal">
           <Button.Styles>
             <Style Selector="Button:pointerover">
-              <Setter Property="Background" Value="Red" />
+              <Setter Property="Background" Value="#dc2626" />
             </Style>
           </Button.Styles>
         </Button>
@@ -79,7 +89,7 @@
       <!-- <ScrollViewer Grid.Row="2" AllowAutoHide="False"> -->
       <Grid Grid.Row="2" RowDefinitions="Auto, 10, Auto, 10, *">
         <!--  Message  -->
-        <TextBlock Grid.Row="0" Margin="10,0" VerticalAlignment="Top"
+        <TextBlock Grid.Row="0" Margin="10" VerticalAlignment="Top"
                    FontSize="{DynamicResource FontSize_16}"
                    Text="{Binding Message}"
                    TextWrapping="Wrap" />

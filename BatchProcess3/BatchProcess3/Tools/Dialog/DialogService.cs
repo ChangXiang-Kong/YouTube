@@ -53,10 +53,10 @@ public class DialogService(Func<TopLevel?> topLevelProvider)
     /// </summary>
     /// <param name="host"></param>
     /// <param name="dialogViewModel"></param>
-    /// <typeparam name="THost"></typeparam>
+    /// <typeparam name="TDialogHost"></typeparam>
     /// <typeparam name="TDialogViewModel"></typeparam>
-    public async Task ShowDialogAsync<THost, TDialogViewModel>(THost host, TDialogViewModel dialogViewModel)
-        where  THost : IDialogProvider
+    public async Task ShowDialogAsync<TDialogHost, TDialogViewModel>(TDialogHost host, TDialogViewModel dialogViewModel)
+        where TDialogHost : IDialogHost
         where TDialogViewModel : DialogViewModel
     {
         // Set host dialog to provided one

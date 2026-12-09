@@ -156,7 +156,7 @@ public partial class ConfirmDialogViewModel : DialogViewModel
         }
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(NotBusy))]
     private async Task ConfirmAsync()
     {
         if (IsBusy) 
@@ -190,7 +190,7 @@ public partial class ConfirmDialogViewModel : DialogViewModel
         return Task.CompletedTask;
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(NotBusy))]
     private void Apply()
     {
         IsConfirmed = true;
