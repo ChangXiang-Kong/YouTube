@@ -10,7 +10,7 @@ namespace BatchProcess3.Tools.Dialog;
 
 /// <summary>
 /// Dialog 拖动附加行为。
-/// 将 IsDragHandle 设置为 true，即可使控件成为 Dialog 拖动句柄。
+/// 将 IsDialogDragHandle 设置为 true，即可使控件成为 Dialog 拖动句柄。
 /// https://chatgpt.com/c/6b1915d9-e8f0-83e8-affe-259eedf2656b
 /// </summary>
 public class DialogDragBehavior : Behavior<Control>
@@ -41,20 +41,21 @@ public class DialogDragBehavior : Behavior<Control>
      */
     static DialogDragBehavior()
     {
-        IsDragHandleProperty.Changed.AddClassHandler<Control>(OnIsDragHandleChanged);
+        IsDialogDragHandleProperty.Changed.AddClassHandler<Control>(OnIsDialogDragHandleChanged);
     }
+    
     // 每个拖动句柄对应独立的拖动状态。
     private static readonly ConditionalWeakTable<Control, DragState> States = new();
     
-    public static readonly AttachedProperty<bool> IsDragHandleProperty = AvaloniaProperty.RegisterAttached<DialogDragBehavior, Control, bool>("IsDragHandle");
+    public static readonly AttachedProperty<bool> IsDialogDragHandleProperty = AvaloniaProperty.RegisterAttached<DialogDragBehavior, Control, bool>("IsDialogDragHandle");
 
-    public static bool GetIsDragHandle(Control element)
-        => element.GetValue(IsDragHandleProperty);
+    public static bool GetIsDialogDragHandle(Control element)
+        => element.GetValue(IsDialogDragHandleProperty);
 
-    public static void SetIsDragHandle(Control element, bool value)
-        => element.SetValue(IsDragHandleProperty, value);
+    public static void SetIsDialogDragHandle(Control element, bool value)
+        => element.SetValue(IsDialogDragHandleProperty, value);
 
-    private static void OnIsDragHandleChanged(Control control, AvaloniaPropertyChangedEventArgs e)
+    private static void OnIsDialogDragHandleChanged(Control control, AvaloniaPropertyChangedEventArgs e)
     {
         var enabled = (bool)e.NewValue!;
 
@@ -96,7 +97,7 @@ public class DialogDragBehavior : Behavior<Control>
         if (sender is not Control handle)
             return;
 
-        if (!GetIsDragHandle(handle))
+        if (!GetIsDialogDragHandle(handle))
             return;
 
         if (!e.GetCurrentPoint(handle).Properties.IsLeftButtonPressed)
