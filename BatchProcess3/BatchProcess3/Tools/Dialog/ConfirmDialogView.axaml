@@ -37,9 +37,14 @@
         1. 不要直接给整个 DockPanel 添加 dialog-drag-handle，否则关闭按钮也会被识别为拖动区域。
         2. Background="Transparent" 很重要，它能让标题栏空白区域也参与命中测试，而不只是文字和图标本身。
       -->
-      <Border Grid.Row="0" Margin="-15,-15,-15,-10" Background="Transparent"
-              BorderBrush="DodgerBlue" BorderThickness="0,0,0,1" Classes="dialog-drag-handle"
+      <Border Grid.Row="0" Margin="-15,-15,-15,-10" dialog:DialogDragBehavior.IsDragHandle="True"
+              Background="Transparent" BorderBrush="DodgerBlue" BorderThickness="0,0,0,1"
               Opacity="0.5" />
+      <!--
+        普通方式（不使用附加行为）
+        Classes="dialog-drag-handle"
+      -->
+
       <!--  Header  -->
       <DockPanel Grid.Row="0">
         <!--  Icon  -->

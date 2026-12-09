@@ -20,11 +20,13 @@ public partial class DialogHost : UserControl
         // - e.Pointer.Capture(this)：拖动过程中即使鼠标离开标题栏，也不会中断。
         // - IsDragHandle()：只认带有指定 Class 的控件，不关心 Dialog 的具体类型。
         
+        #region 普通方式（不使用附加行为）
         // 统一监听子控件的指针事件。
-        AddHandler(InputElement.PointerPressedEvent, OnPointerPressed, RoutingStrategies.Bubble, handledEventsToo: true);
-        AddHandler(InputElement.PointerMovedEvent, OnPointerMoved, RoutingStrategies.Bubble, handledEventsToo: true);
-        AddHandler(InputElement.PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Bubble, handledEventsToo: true);
-        AddHandler(InputElement.PointerCaptureLostEvent, OnPointerCaptureLost, RoutingStrategies.Bubble, handledEventsToo: true);
+        // AddHandler(InputElement.PointerPressedEvent, OnPointerPressed, RoutingStrategies.Bubble, handledEventsToo: true);
+        // AddHandler(InputElement.PointerMovedEvent, OnPointerMoved, RoutingStrategies.Bubble, handledEventsToo: true);
+        // AddHandler(InputElement.PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Bubble, handledEventsToo: true);
+        // AddHandler(InputElement.PointerCaptureLostEvent, OnPointerCaptureLost, RoutingStrategies.Bubble, handledEventsToo: true);
+        #endregion 普通方式（不使用附加行为）
         
         this.PropertyChanged += (_, e) =>
         {
@@ -36,11 +38,6 @@ public partial class DialogHost : UserControl
             }
         };
     }
-    
-    private bool _isDragging;
-    private Point _dragStartPoint;
-    private double _dragStartX;
-    private double _dragStartY;
     
     #region StyledProperty
     
@@ -77,6 +74,12 @@ public partial class DialogHost : UserControl
     }
     
     #endregion StyledProperty
+    
+    #region 普通方式（不使用附加行为）
+    private bool _isDragging;
+    private Point _dragStartPoint;
+    private double _dragStartX;
+    private double _dragStartY;
 
     private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
@@ -151,7 +154,8 @@ public partial class DialogHost : UserControl
             .OfType<Control>()
             .Any(x => x.Classes.Contains("dialog-drag-handle"));
     }
-
+    #endregion 普通方式（不使用附加行为）
+    
     /// <summary>
     /// 更新 Dialog 的拖动位置，并限制在 Host 的可视区域内。<br/>
     ///     这里的边界计算有一个好处：

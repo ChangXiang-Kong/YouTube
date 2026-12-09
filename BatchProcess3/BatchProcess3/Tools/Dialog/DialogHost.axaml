@@ -9,6 +9,8 @@
              mc:Ignorable="d">
 
   <!--
+    参考链接：https://chatgpt.com/c/6b1915d9-e8f0-83e8-affe-259eedf2656b
+    
     任何 Dialog 中，添加 Classes="dialog-drag-handle" 的控件就是拖动句柄（参考 ConfirmDialogView.axaml 与 ActionsPrintSettingsView.axaml ）
     DialogHost 自己监听来自子控件的指针事件，通过事件冒泡识别这个 Class，然后统一处理拖动、边界限制和指针捕获。
     这样 ConfirmDialogView、MessageDialogView、ProgressDialogView 都不需要再写任何拖动代码，也不需要让各个 Dialog 知道 DialogHost 的存在。
