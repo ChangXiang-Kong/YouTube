@@ -1,111 +1,132 @@
 ﻿使用说明：
-1、在 MainView.axaml 中添加一个 Grid，示例如下：
-    <Grid Background="{DynamicResource PrimaryBackground}" ColumnDefinitions="Auto,*">
-      <!--  Left Menu  -->
-      <Border Width="{Binding SomeWidth}" Padding="10" Background="{DynamicResource PrimaryBackgroundGradient}">
-        <Grid RowDefinitions="*, Auto">
-          <StackPanel Spacing="10">
-            <Image Width="220" IsVisible="False" PointerPressed="Image_PointerPressed" Source="{Binding SideMenuImage}" />
-            <Image Width="220" IsVisible="{Binding SideMenuExpanded}" PointerPressed="Image_PointerPressed" Source="{SvgImage /Assets/Images/logo.svg}" />
-            <Image Width="40" IsVisible="{Binding !SideMenuExpanded}" PointerPressed="Image_PointerPressed" Source="{SvgImage /Assets/Images/icon.svg}" />
-  
-            <IconButton HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Classes="subtle"
-                        Classes.active="{Binding HomePageIsActive}"
-                        Command="{Binding GoToPageCommand}"
-                        CommandParameter="{x:Static data:ApplicationPageName.Home}"
-                        FontSize="{DynamicResource FontSize_18}"
-                        IconText="&#xe2c2;" ToolTip.Tip="Home">
-              <!--  CommandParameter="HomePage"  -->
-              <Label Content="Home" IsVisible="{Binding SideMenuExpanded}" />
-            </IconButton>
-  
-            <IconButton HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Classes="subtle"
-                        Classes.active="{Binding ProcessPageIsActive}"
-                        Command="{Binding GoToPageCommand}"
-                        CommandParameter="{x:Static data:ApplicationPageName.Process}"
-                        FontSize="{DynamicResource FontSize_18}"
-                        IconText="&#xe346;" ToolTip.Tip="Process">
-              <!--  CommandParameter="ProcessPage"  -->
-              <Label Content="Process" IsVisible="{Binding SideMenuExpanded}" />
-            </IconButton>
-  
-            <IconButton HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Classes="subtle"
-                        Classes.active="{Binding ActionsPageIsActive}"
-                        Command="{Binding GoToPageCommand}"
-                        CommandParameter="{x:Static data:ApplicationPageName.Actions}"
-                        FontSize="{DynamicResource FontSize_18}"
-                        IconText="&#xe7f2;" ToolTip.Tip="Actions">
-              <!--  CommandParameter="ActionsPage"  -->
-              <Label Content="Actions" IsVisible="{Binding SideMenuExpanded}" />
-            </IconButton>
-  
-            <IconButton HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Classes="subtle"
-                        Classes.active="{Binding MacrosPageIsActive}"
-                        Command="{Binding GoToPageCommand}"
-                        CommandParameter="{x:Static data:ApplicationPageName.Macros}"
-                        FontSize="{DynamicResource FontSize_18}"
-                        IconText="&#xe3ee;" ToolTip.Tip="Macros">
-              <!--  CommandParameter="MacrosPage"  -->
-              <Label Content="Macros" IsVisible="{Binding SideMenuExpanded}" />
-            </IconButton>
-  
-            <IconButton HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Classes="subtle"
-                        Classes.active="{Binding ReporterPageIsActive}"
-                        Command="{Binding GoToPageCommand}"
-                        CommandParameter="{x:Static data:ApplicationPageName.Reporter}"
-                        FontSize="{DynamicResource FontSize_18}"
-                        IconText="&#xeb7a;" ToolTip.Tip="Reporter">
-              <!--  CommandParameter="ReporterPage"  -->
-              <Label Content="Reporter" IsVisible="{Binding SideMenuExpanded}" />
-            </IconButton>
-  
-            <IconButton HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Classes="subtle"
-                        Classes.active="{Binding HistoryPageIsActive}"
-                        Command="{Binding GoToPageCommand}"
-                        CommandParameter="{x:Static data:ApplicationPageName.History}"
-                        FontSize="{DynamicResource FontSize_18}"
-                        IconText="&#xe03a;" ToolTip.Tip="History">
-              <!--  CommandParameter="HistoryPage"  -->
-              <Label Content="History" IsVisible="{Binding SideMenuExpanded}" />
-            </IconButton>
-          </StackPanel>
-  
-          <Button Grid.Row="1" Classes="transparent subtle"
-                  Classes.active="{Binding SettingsPageIsActive}"
-                  Command="{Binding GoToPageCommand}"
-                  CommandParameter="{x:Static data:ApplicationPageName.Settings}"
-                  ToolTip.Tip="Settings">
-            <!--  CommandParameter="SettingsPage"  -->
-            <Label Classes="icon-only" Content="&#xe272;" />
-          </Button>
+1、在 MainView.axaml 中添加一个 dialog:DialogHost，示例如下：
+    <UserControl x:Class="BatchProcess3.Views.MainView"
+                 xmlns="https://github.com/avaloniaui"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ava="clr-namespace:Avalonia.Controls;assembly=Avalonia.Controls"
+                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                 xmlns:data="clr-namespace:BatchProcess3.Data"
+                 xmlns:dialog="clr-namespace:BatchProcess3.Tools.Dialog"
+                 xmlns:iconPacks="https://github.com/MahApps/IconPacks.Avalonia"
+                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                 xmlns:view="clr-namespace:BatchProcess3.Views"
+                 xmlns:vm="clr-namespace:BatchProcess3.ViewModels"
+                 MinWidth="1400"
+                 MinHeight="800"
+                 d:DesignHeight="800"
+                 d:DesignWidth="1400"
+                 x:DataType="vm:MainViewModel"
+                 mc:Ignorable="d">
+    
+      <Design.DataContext>
+        <vm:MainViewModel />
+      </Design.DataContext>
+    
+      <Grid>
+        <Grid Background="{DynamicResource PrimaryBackground}" ColumnDefinitions="Auto,*">
+          <!--  Left Menu  -->
+          <Border Width="{Binding SomeWidth}" Padding="10" Background="{DynamicResource PrimaryBackgroundGradient}">
+            <Grid RowDefinitions="*, Auto">
+              <StackPanel Spacing="10">
+                <Image Width="220" IsVisible="False" PointerPressed="Image_PointerPressed" Source="{Binding SideMenuImage}" />
+                <Image Width="220" IsVisible="{Binding SideMenuExpanded}" PointerPressed="Image_PointerPressed" Source="{SvgImage /Assets/Images/logo.svg}" />
+                <Image Width="40" IsVisible="{Binding !SideMenuExpanded}" PointerPressed="Image_PointerPressed" Source="{SvgImage /Assets/Images/icon.svg}" />
+    
+                <IconButton HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Classes="subtle"
+                            Classes.active="{Binding HomePageIsActive}"
+                            Command="{Binding GoToPageCommand}"
+                            CommandParameter="{x:Static data:ApplicationPageName.Home}"
+                            FontSize="{DynamicResource FontSize_18}"
+                            IconText="&#xe2c2;" ToolTip.Tip="Home">
+                  <!--  CommandParameter="HomePage"  -->
+                  <Label Content="Home" IsVisible="{Binding SideMenuExpanded}" />
+                </IconButton>
+    
+                <IconButton HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Classes="subtle"
+                            Classes.active="{Binding JobPageIsActive}"
+                            Command="{Binding GoToPageCommand}"
+                            CommandParameter="{x:Static data:ApplicationPageName.Jobs}"
+                            FontSize="{DynamicResource FontSize_18}"
+                            IconText="&#xe2de;" ToolTip.Tip="Jobs">
+                  <!--  CommandParameter="JobPage"  -->
+                  <Label Content="Jobs" IsVisible="{Binding SideMenuExpanded}" />
+                </IconButton>
+    
+                <IconButton HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Classes="subtle"
+                            Classes.active="{Binding ProcessPageIsActive}"
+                            Command="{Binding GoToPageCommand}"
+                            CommandParameter="{x:Static data:ApplicationPageName.Process}"
+                            FontSize="{DynamicResource FontSize_18}"
+                            IconText="&#xe346;" ToolTip.Tip="Process">
+                  <!--  CommandParameter="ProcessPage"  -->
+                  <Label Content="Process" IsVisible="{Binding SideMenuExpanded}" />
+                </IconButton>
+    
+                <IconButton HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Classes="subtle"
+                            Classes.active="{Binding ActionsPageIsActive}"
+                            Command="{Binding GoToPageCommand}"
+                            CommandParameter="{x:Static data:ApplicationPageName.Actions}"
+                            FontSize="{DynamicResource FontSize_18}"
+                            IconText="&#xe7f2;" ToolTip.Tip="Actions">
+                  <!--  CommandParameter="ActionsPage"  -->
+                  <Label Content="Actions" IsVisible="{Binding SideMenuExpanded}" />
+                </IconButton>
+    
+                <IconButton HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Classes="subtle"
+                            Classes.active="{Binding MacrosPageIsActive}"
+                            Command="{Binding GoToPageCommand}"
+                            CommandParameter="{x:Static data:ApplicationPageName.Macros}"
+                            FontSize="{DynamicResource FontSize_18}"
+                            IconText="&#xe3ee;" ToolTip.Tip="Macros">
+                  <!--  CommandParameter="MacrosPage"  -->
+                  <Label Content="Macros" IsVisible="{Binding SideMenuExpanded}" />
+                </IconButton>
+    
+                <IconButton HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Classes="subtle"
+                            Classes.active="{Binding ReporterPageIsActive}"
+                            Command="{Binding GoToPageCommand}"
+                            CommandParameter="{x:Static data:ApplicationPageName.Reporter}"
+                            FontSize="{DynamicResource FontSize_18}"
+                            IconText="&#xeb7a;" ToolTip.Tip="Reporter">
+                  <!--  CommandParameter="ReporterPage"  -->
+                  <Label Content="Reporter" IsVisible="{Binding SideMenuExpanded}" />
+                </IconButton>
+    
+                <IconButton HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Classes="subtle"
+                            Classes.active="{Binding HistoryPageIsActive}"
+                            Command="{Binding GoToPageCommand}"
+                            CommandParameter="{x:Static data:ApplicationPageName.History}"
+                            FontSize="{DynamicResource FontSize_18}"
+                            IconText="&#xe03a;" ToolTip.Tip="History">
+                  <!--  CommandParameter="HistoryPage"  -->
+                  <Label Content="History" IsVisible="{Binding SideMenuExpanded}" />
+                </IconButton>
+              </StackPanel>
+    
+              <Button Grid.Row="1" Classes="transparent subtle"
+                      Classes.active="{Binding SettingsPageIsActive}"
+                      Command="{Binding GoToPageCommand}"
+                      CommandParameter="{x:Static data:ApplicationPageName.Settings}"
+                      ToolTip.Tip="Settings">
+                <!--  CommandParameter="SettingsPage"  -->
+                <Label Classes="icon-only" Content="&#xe272;" />
+              </Button>
+            </Grid>
+          </Border>
+    
+          <!--  Right Content  -->
+          <ContentControl Grid.Column="1" Content="{Binding CurrentPage}" />
+    
         </Grid>
-      </Border>
-  
-      <!--  Right Content  -->
-      <ContentControl Grid.Column="1" Content="{Binding CurrentPage}" />
-  
-      <!--  Global Dialog  -->
-      <Grid Name="Grid_DialogOverlay" Column="0" ColumnSpan="2"
-            IsVisible="{Binding #Grid_DialogOverlay.Opacity}"
-            Opacity="{Binding Dialog.IsDialogOpen, FallbackValue=0}">
-        <!--  IsVisible="{Binding Opacity, RelativeSource={RelativeSource Self}}"  -->
-        <Grid.Styles>
-          <Style Selector="Grid">
-            <Setter Property="Transitions">
-              <Transitions>
-                <DoubleTransition Property="Opacity" Duration="0:0:0.1" />
-              </Transitions>
-            </Setter>
-          </Style>
-        </Grid.Styles>
-        <Border Background="Black" Opacity="0.5" />
-        <ContentControl HorizontalAlignment="Center" VerticalAlignment="Center" Content="{Binding Dialog}" />
+    
+        <!--  Global DialogHost - 这里 DialogHost 是 MainView 根 Grid 的直接子元素，这样 Dialog 的显示区域就是整个 MainView，而不是某个页面区域。  -->
+        <dialog:DialogHost x:Name="GlobalDialogHost" CurrentDialog="{Binding Dialog}" IsOpen="{Binding Dialog.IsDialogOpen}" />
+    
       </Grid>
+    </UserControl>
   
-    </Grid>
-  
-2、在 MainViewModel.cs 中，继承 IDialogProvider，添加 DialogViewModel 类型的 属性，示例如下：
-    public partial class MainViewModel : ViewModelBase, IDialogProvider
+2、在 MainViewModel.cs 中，继承 IDialogHost，添加 DialogViewModel 类型的 属性，示例如下：
+    public partial class MainViewModel : ViewModelBase, IDialogHost
     {
         // ...
         
