@@ -29,81 +29,86 @@
       <DropShadowEffect Color="{DynamicResource PrimaryBackgroundColor1}" />
     </Border.Effect>
 
-    <Grid Margin="15" RowDefinitions="Auto, 10, *, 10, Auto">
-      <!--  Draggable Area  -->
-      <!--
-        任何 Dialog 中，添加 Classes="dialog-drag-handle" 的控件就是拖动句柄
-        两个值得注意的地方：
-        1. 不要直接给整个 DockPanel 添加 dialog-drag-handle，否则关闭按钮也会被识别为拖动区域。
-        2. Background="Transparent" 很重要，它能让标题栏空白区域也参与命中测试，而不只是文字和图标本身。
-      -->
-      <Border Grid.Row="0" Margin="-15,-15,-15,-10" dialog:DialogDragBehavior.IsDialogDragHandle="True"
-              Background="Transparent" BorderBrush="DodgerBlue" BorderThickness="0,0,0,1"
-              Opacity="0.5" />
-      <!--
-        普通方式（不使用附加行为）
-        Classes="dialog-drag-handle"
-      -->
-
+    <Grid Margin="15" RowDefinitions="Auto, *, Auto" RowSpacing="10">
       <!--  Header  -->
-      <DockPanel Grid.Row="0">
+      <Grid Grid.Row="0" ColumnSpacing="15" ShowGridLines="False">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <!--  Draggable Area  -->
+        <Border Grid.Column="0" Grid.ColumnSpan="3" Margin="-15,-15,-15,-10"
+                dialog:DialogDragBehavior.IsDragHandle="True" Background="Transparent" BorderBrush="DodgerBlue"
+                BorderThickness="0,0,0,1" Opacity="0.5" ZIndex="10" />
+        <!--
+          普通方式（不使用附加行为） 使用  Classes="dialog-drag-handle"
+          任何 Dialog 中，添加 Classes="dialog-drag-handle" 的控件就是拖动句柄
+        -->
+
         <!--  Icon  -->
-        <!--  <Label Margin="0,0,15,0" Classes="icon"  -->
+        <!--  <Label Grid.Column="0" Classes="icon"  -->
         <!--  Content="{Binding IconText}"  -->
         <!--  FontSize="40"  -->
         <!--  Foreground="{Binding IconForeground}" />  -->
-        <Viewbox Width="{Binding IconWidth}"
+        <Viewbox Grid.Column="0"
+                 Width="{Binding IconWidth}"
                  Height="{Binding IconHeight}"
-                 Margin="0,0,15,0" VerticalAlignment="Center"
+                 VerticalAlignment="Center"
                  ToolTip.Tip="{Binding IconMessage}">
           <PathIcon Data="{Binding IconGeometry}" Foreground="{Binding IconForeground}" />
           <!-- <PathIcon Data="{Binding IconGeometry}" Foreground="{DynamicResource HoverGradient}" />  可直接引用已定义的资源 -->
         </Viewbox>
         <!--  测试用：Foreground 的值使用 IBrush 类型  -->
-        <Viewbox Width="{Binding IconWidth}"
+        <Viewbox Grid.Column="0"
+                 Width="{Binding IconWidth}"
                  Height="{Binding IconHeight}"
-                 Margin="0,0,15,0" VerticalAlignment="Center" IsVisible="False"
+                 VerticalAlignment="Center" IsVisible="False"
                  ToolTip.Tip="{Binding IconMessage}">
           <PathIcon Data="{Binding IconGeometry}" Foreground="{Binding IconForeground1}" />
         </Viewbox>
         <!--  测试用：Foreground 的值使用 IBrush 类型，且来自 App.axaml 中定义的资源  -->
-        <Viewbox Width="{Binding IconWidth}"
+        <Viewbox Grid.Column="0"
+                 Width="{Binding IconWidth}"
                  Height="{Binding IconHeight}"
-                 Margin="0,0,15,0" VerticalAlignment="Center" IsVisible="False"
+                 VerticalAlignment="Center" IsVisible="False"
                  ToolTip.Tip="{Binding IconMessage}">
           <PathIcon Data="{Binding IconGeometry}" Foreground="{Binding IconForeground2}" />
         </Viewbox>
 
         <!--  Title  -->
-        <TextBlock VerticalAlignment="Center" FontSize="{DynamicResource FontSize_18}" FontWeight="Bold" Text="{Binding Title}" />
+        <TextBlock Grid.Column="1" VerticalAlignment="Center"
+                   FontSize="{DynamicResource FontSize_18}"
+                   FontWeight="Bold"
+                   Text="{Binding Title}" />
 
         <!--  Close Button  -->
-        <Button Width="40" Margin="10,0,0,0" HorizontalAlignment="Right"
-                HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Classes="subtle"
+        <Button Grid.Column="2" Width="40" HorizontalAlignment="Right"
+                Classes="subtle"
                 Command="{Binding CancelCommand}"
-                Content="✕" DockPanel.Dock="Right" FontWeight="Normal">
+                Content="✕" ZIndex="20">
           <Button.Styles>
             <Style Selector="Button:pointerover">
               <Setter Property="Background" Value="#dc2626" />
             </Style>
           </Button.Styles>
         </Button>
-        <!--  <Button Width="40" Height="34" Margin="10,0,0,0"  -->
-        <!--  HorizontalAlignment="Right" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"  -->
-        <!--  Classes="subtle"  -->
+        <!--  <Button Grid.Column="2" Width="40" Height="34"  -->
+        <!--  HorizontalAlignment="Right" Classes="subtle"  -->
         <!--  Command="{Binding CancelCommand}"  -->
-        <!--  DockPanel.Dock="Right" FontWeight="Normal">  -->
-        <!--   <Button.Styles> -->
-        <!--     <Style Selector="Button:pointerover"> -->
-        <!--       <Setter Property="Background" Value="#dc2626" /> -->
-        <!--     </Style> -->
-        <!--   </Button.Styles> -->
-        <!--   <PathIcon Width="12" Height="12" Data="{DynamicResource MyIconClose}" /> -->
-        <!-- </Button> -->
-      </DockPanel>
+        <!--  ZIndex="20">  -->
+        <!--     <Button.Styles> -->
+        <!--       <Style Selector="Button:pointerover"> -->
+        <!--         <Setter Property="Background" Value="#dc2626" /> -->
+        <!--       </Style> -->
+        <!--     </Button.Styles> -->
+        <!--     <PathIcon Width="12" Height="12" Data="{DynamicResource MyIconClose}" /> -->
+        <!--   </Button> -->
+      </Grid>
 
       <!--  Description  -->
-      <ScrollViewer Grid.Row="2" AllowAutoHide="False">
+      <ScrollViewer Grid.Row="1" AllowAutoHide="False">
         <TextBlock Margin="10" VerticalAlignment="Top"
                    FontSize="{DynamicResource FontSize_16}"
                    Text="{Binding Message}"
@@ -111,7 +116,7 @@
       </ScrollViewer>
 
       <!--  Footer  -->
-      <StackPanel Grid.Row="4">
+      <StackPanel Grid.Row="2">
         <!--  StatusText  -->
         <TextBlock Margin="0,0,0,5" HorizontalAlignment="Right"
                    FontSize="{DynamicResource FontSize_16}"

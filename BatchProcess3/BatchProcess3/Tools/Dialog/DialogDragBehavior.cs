@@ -10,7 +10,7 @@ namespace BatchProcess3.Tools.Dialog;
 
 /// <summary>
 /// Dialog 拖动附加行为。
-/// 将 IsDialogDragHandle 设置为 true，即可使控件成为 Dialog 拖动句柄。
+/// 将 IsDragHandle 设置为 true，即可使控件成为 Dialog 拖动句柄。
 /// https://chatgpt.com/c/6b1915d9-e8f0-83e8-affe-259eedf2656b
 /// </summary>
 public class DialogDragBehavior : Behavior<Control>
@@ -41,21 +41,21 @@ public class DialogDragBehavior : Behavior<Control>
      */
     static DialogDragBehavior()
     {
-        IsDialogDragHandleProperty.Changed.AddClassHandler<Control>(OnIsDialogDragHandleChanged);
+        IsDragHandleProperty.Changed.AddClassHandler<Control>(OnIsDragHandleChanged);
     }
     
     // 每个拖动句柄对应独立的拖动状态。
     private static readonly ConditionalWeakTable<Control, DragState> States = new();
     
-    public static readonly AttachedProperty<bool> IsDialogDragHandleProperty = AvaloniaProperty.RegisterAttached<DialogDragBehavior, Control, bool>("IsDialogDragHandle");
+    public static readonly AttachedProperty<bool> IsDragHandleProperty = AvaloniaProperty.RegisterAttached<DialogDragBehavior, Control, bool>("IsDragHandle");
 
-    public static bool GetIsDialogDragHandle(Control element)
-        => element.GetValue(IsDialogDragHandleProperty);
+    public static bool GetIsDragHandle(Control element)
+        => element.GetValue(IsDragHandleProperty);
 
-    public static void SetIsDialogDragHandle(Control element, bool value)
-        => element.SetValue(IsDialogDragHandleProperty, value);
+    public static void SetIsDragHandle(Control element, bool value)
+        => element.SetValue(IsDragHandleProperty, value);
 
-    private static void OnIsDialogDragHandleChanged(Control control, AvaloniaPropertyChangedEventArgs e)
+    private static void OnIsDragHandleChanged(Control control, AvaloniaPropertyChangedEventArgs e)
     {
         var enabled = (bool)e.NewValue!;
 
@@ -69,6 +69,12 @@ public class DialogDragBehavior : Behavior<Control>
         }
     }
 
+        
+    // 这里有几个关键点：
+    // - RoutingStrategies.Bubble：监听 Dialog 子控件冒泡上来的事件。
+    // - handledEventsToo = true：即使子控件已经处理了事件（子控件将事件标记为 Handled ），Host 仍然可以识别拖动句柄。
+    // - e.Pointer.Capture(this)：拖动过程中即使鼠标离开标题栏，也不会中断。
+    // - IsDragHandle()：只认带有指定 Class 的控件，不关心 Dialog 的具体类型。
     private static void Attach(Control control)
     {
         States.GetOrCreateValue(control);
@@ -97,9 +103,10 @@ public class DialogDragBehavior : Behavior<Control>
         if (sender is not Control handle)
             return;
 
-        if (!GetIsDialogDragHandle(handle))
+        if (!GetIsDragHandle(handle))
             return;
 
+        // 只响应左键。
         if (!e.GetCurrentPoint(handle).Properties.IsLeftButtonPressed)
             return;
 
@@ -124,6 +131,8 @@ public class DialogDragBehavior : Behavior<Control>
         state.IsDragging = true;
 
         // 捕获到句柄本身，后续 Move/Released 仍由该句柄接收。
+        // 捕获指针，保证拖出标题栏后仍然能继续拖动。
+        // e.Pointer.Capture(this)：拖动过程中即使鼠标离开标题栏，也不会中断。
         e.Pointer.Capture(handle);
 
         e.Handled = true;
@@ -142,9 +151,7 @@ public class DialogDragBehavior : Behavior<Control>
         var current = e.GetPosition(host);
         var delta = current - state.StartPoint;
 
-        host.SetDialogPosition(
-            state.StartX + delta.X,
-            state.StartY + delta.Y);
+        host.SetDialogPosition(state.StartX + delta.X, state.StartY + delta.Y);
 
         e.Handled = true;
     }
@@ -168,8 +175,7 @@ public class DialogDragBehavior : Behavior<Control>
 
     private static void OnPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
     {
-        if (sender is not Control handle ||
-            !States.TryGetValue(handle, out var state))
+        if (sender is not Control handle || !States.TryGetValue(handle, out var state))
         {
             return;
         }
@@ -186,12 +192,67 @@ public class DialogDragBehavior : Behavior<Control>
         if (source is not Visual visual)
             return false;
 
+        /*
+            这个 for 循环主要是在做一件事：
+                从鼠标实际点击的控件开始，沿着 Avalonia 的视觉树（Visual Tree）向上查找，一直查到拖动句柄。如果中途遇到了按钮、文本框等交互控件，就认为这次点击不应该触发拖动。
+            C# 的 for 循环结构是：
+                for (初始化; 循环条件; 每次循环后的操作)
+                {
+                    // 循环体
+                }
+            第一部分：初始化
+                Visual? current = visual;
+                    创建一个变量 current，初始值就是鼠标实际点击的控件。
+                假设点击的是 TextBlock：
+                    Border (handle)
+                      └── StackPanel
+                            ├── PathIcon
+                            ├── TextBlock  <-- 鼠标点击这里
+                            └── Button
+                那么：current = TextBlock;
+            第二部分：循环条件
+                current is not null && !ReferenceEquals(current, handle)
+                    判断一：current is not null
+                        表示当前控件不能是 null。
+                        因为我们沿着视觉树向上查找，最终可能到达根节点，再往上就没有父节点了。
+                    判断二：!ReferenceEquals(current, handle)
+                        表示当前控件不能是拖动句柄本身。
+                        ReferenceEquals() 用来判断两个变量是否引用同一个对象。
+                        这里的 ! 表示取反。表示 current 和 handle 不是同一个对象
+                    为什么不检查拖动句柄本身？
+                        因为我们只想检查拖动句柄内部的控件，不希望把拖动句柄自身误判为交互控件。
+            第三部分：每次循环后的操作
+                current = current.GetVisualParent()
+                    这是整个循环最关键的地方。
+                    GetVisualParent() 用来获取当前控件在视觉树中的直接父级。
+                    例如：
+                        Border (handle)
+                          └── StackPanel
+                                ├── PathIcon
+                                ├── TextBlock  <-- 点击这里
+                                └── Button
+                    点击 TextBlock 时，执行过程是：
+                    第 1 次循环                                     当前节点
+                    TextBlock
+                    检查：不是 Button、TextBox、ComboBox、Slider
+                    第 2 次循环                                     向上一级
+                    StackPanel
+                    检查：不是交互控件
+                    第 3 次循环                                     停止
+                    Border（handle）
+                    已经到达拖动句柄，不再继续检查。
+                    
+                    最终返回 false，允许拖动。
+                    
+            最后记住一个核心概念：source 是鼠标点击的控件，而 GetVisualParent() 是沿着视觉树逐级向上找父控件。
+            这个循环就是在检查从点击位置到拖动句柄之间，有没有不应该触发拖动的交互控件。
+         */
         for (Visual? current = visual;
              current is not null && !ReferenceEquals(current, handle);
              current = current.GetVisualParent())
         {
-            if (current is Button or TextBox or ComboBox or Slider)
-                return true;
+            if (current is Button or TextBox or ComboBox or Slider or CheckBox or RadioButton)
+                return true;    // 这里的 true 表示：点击位置属于交互控件，不允许启动拖动。
         }
 
         return false;
