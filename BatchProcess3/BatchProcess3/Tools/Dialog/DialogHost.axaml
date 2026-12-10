@@ -1,6 +1,8 @@
 ﻿<UserControl x:Class="BatchProcess3.Tools.Dialog.DialogHost"
              xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ava="https://github.com/avaloniaui"
+             xmlns:behavior="clr-namespace:BatchProcess3.Controls.Behaviors"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              x:Name="Root"
@@ -16,8 +18,11 @@
     这样 ConfirmDialogView、MessageDialogView、ProgressDialogView 都不需要再写任何拖动代码，也不需要让各个 Dialog 知道 DialogHost 的存在。
   -->
 
-  <Grid IsVisible="{Binding IsOpen, ElementName=Root}" Opacity="{Binding IsOpen, ElementName=Root}">
-    <Grid.Styles>
+  <Grid behavior:TransitionBehavior.Duration="0:0:0.1" behavior:TransitionBehavior.IsEnabled="True"
+        behavior:TransitionBehavior.Property="{x:Static ava:Visual.OpacityProperty}"
+        IsVisible="{Binding IsOpen, ElementName=Root}"
+        Opacity="{Binding IsOpen, ElementName=Root}">
+    <!--<Grid.Styles>
       <Style Selector="Grid">
         <Setter Property="Transitions">
           <Transitions>
@@ -25,7 +30,7 @@
           </Transitions>
         </Setter>
       </Style>
-    </Grid.Styles>
+    </Grid.Styles>-->
 
     <!--  Dialog Overlay  -->
     <Border Background="{DynamicResource DialogOverlay}" Opacity="0.5" />

@@ -13,7 +13,7 @@ namespace BatchProcess3.Tools.Dialog;
 /// 将 IsDragHandle 设置为 true，即可使控件成为 Dialog 拖动句柄。
 /// https://chatgpt.com/c/6b1915d9-e8f0-83e8-affe-259eedf2656b
 /// </summary>
-public class DialogDragBehavior : Behavior<Control>
+public class DialogDragBehavior
 {
     /*
         我建议把它封装成一个真正的 Avalonia 附加行为（Attached Behavior），而不是继续让 DialogHost 逐个监听所有子控件的指针事件。
@@ -49,11 +49,8 @@ public class DialogDragBehavior : Behavior<Control>
     
     public static readonly AttachedProperty<bool> IsDragHandleProperty = AvaloniaProperty.RegisterAttached<DialogDragBehavior, Control, bool>("IsDragHandle");
 
-    public static bool GetIsDragHandle(Control element)
-        => element.GetValue(IsDragHandleProperty);
-
-    public static void SetIsDragHandle(Control element, bool value)
-        => element.SetValue(IsDragHandleProperty, value);
+    public static bool GetIsDragHandle(Control element) => element.GetValue(IsDragHandleProperty);
+    public static void SetIsDragHandle(Control element, bool value) => element.SetValue(IsDragHandleProperty, value);
 
     private static void OnIsDragHandleChanged(Control control, AvaloniaPropertyChangedEventArgs e)
     {
